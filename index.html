@@ -65,8 +65,8 @@ main{max-width:1240px;margin:auto;padding:16px}
 .clue .dir{position:absolute;top:6px;right:10px;font-weight:800;color:var(--sky);font-size:20px}
 .pic{font-family:var(--emoji);font-size:64px;line-height:1.15;display:block}
 img.pic{width:72px;height:72px;object-fit:contain}
-.boxes{display:flex;gap:3px}
-.boxes span{width:12px;height:12px;border:2px solid var(--mut);border-radius:3px}
+.boxes{display:flex;gap:min(3px,2%);width:100%;justify-content:center}
+.boxes span{flex:0 1 12px;min-width:0;height:12px;border:2px solid var(--mut);border-radius:3px}
 .clue.done .boxes span{background:var(--ok);border-color:var(--ok)}
 .msg{background:var(--card);border-radius:18px;padding:20px;text-align:center}
 .win{position:fixed;inset:0;display:grid;place-items:center;background:#1d234099;z-index:9;padding:16px}
@@ -76,7 +76,7 @@ img.pic{width:72px;height:72px;object-fit:contain}
 .panel{display:grid;gap:20px}
 .box{background:var(--card);border-radius:22px;padding:20px}
 .box h2{margin:0 0 4px;font-size:26px;line-height:1.1}
-.box>p{margin:0 0 12px;color:var(--mut)}
+.box>p,#ortoOpts>p{margin:0 0 12px;color:var(--mut)}
 .letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-bottom:12px}
 .lt{min-height:48px;border-radius:12px;border:3px solid var(--mut);background:transparent;font-weight:800;font-size:20px;color:var(--mut)}
 .lt.on{background:var(--sun);border-color:#1d2340;color:#1d2340}
@@ -155,6 +155,18 @@ select,input[type=text]{min-height:44px;font-size:16px;border-radius:12px;border
 </section>
 
 <section class="view panel" id="panel" hidden>
+  <div class="box">
+    <h2>Poziom</h2>
+    <div class="filter" id="level">
+      <button data-v="kids" aria-pressed="true">Młodsze dzieci</button>
+      <button data-v="orto" aria-pressed="false">Starszaki – trudna ortografia</button>
+    </div>
+    <div id="ortoOpts" hidden>
+      <p>Każde słowo w krzyżówce będzie miało co najmniej jedną z zaznaczonych trudności. Klawiatura zawsze pokaże litery Ó, U, Ż, R, Z, C i H, żeby nie podpowiadała pisowni.</p>
+      <div class="filter" id="orto"></div>
+    </div>
+  </div>
+
   <div class="box">
     <h2>Litery</h2>
     <p>Hasła będą się składać wyłącznie z zaznaczonych liter. Te same litery pojawią się na klawiaturze dziecka.</p>
@@ -278,9 +290,20 @@ const BANK = [
  ['OKO','👁️'],['NOS','👃'],['UCHO','👂'],['USTA','👄'],['RĘKA','✋'],['NOGA','🦵'],['ZĄB','🦷'],['SERCE','❤️'],['MÓZG','🧠'],['STOPA','🦶'],
  ['KLAUN','🤡'],['DUCH','👻'],['WRÓŻKA','🧚']
 ];
+// Extra pictures for the older children's spelling level only.
+const OLDER = [
+ ['MUCHA','🪰'],['KARALUCH','🪳'],['HIPOPOTAM','🦛'],['HOMAR','🦞'],['ŻUK','🪲'],['HAMBURGER','🍔'],['HERBATA','🍵'],['RYŻ','🍚'],['ORZECH','🌰'],['ORZESZKI','🥜'],
+ ['PIERÓG','🥟'],['HULAJNOGA','🛴'],['HOTEL','🏨'],['WIEŻA','🗼'],['WÓZEK','🛒'],['SAMOCHÓD','🚗'],['SPADOCHRON','🪂'],['NÓŻ','🔪'],['PIÓRO','🪶'],['KŁÓDKA','🔒'],
+ ['PROBÓWKA','🧪'],['WSTĄŻKA','🎀'],['KALENDARZ','📅'],['TALERZ','🍽️'],['STRZYKAWKA','💉'],['STRZAŁKA','➡️'],['TRÓJKĄT','🔺'],['KÓŁKO','⭕'],['WACHLARZ','🪭'],['GRZEBIEŃ','🪮'],
+ ['HAK','🪝'],['HEŁM','🪖'],['SZACHY','♟️'],['HOKEJ','🏒'],['BURZA','⛈️'],['PLAŻA','🏖️'],['KSIĘŻNICZKA','👸'],['KRÓL','🤴'],['KUCHARZ','👨‍🍳'],['LEKARZ','👨‍⚕️'],
+ ['STRAŻAK','👨‍🚒'],['MALARZ','👨‍🎨'],['ROWERZYSTA','🚴'],['ŻONGLER','🤹'],['BOHATER','🦸'],['CHŁOPIEC','👦'],['WYBUCH','💥'],['UŚMIECH','😊']
+];
+const ORTO = {'Ó': /Ó/, 'RZ': /RZ/, 'Ż': /Ż/, 'CH': /CH/, 'H': /(^|[^C])H/};
+// Both spellings must be on the keyboard, or it would give the answer away.
+const PAIRS = 'ÓUŻRZCH';
 const PLAIN = ALPHA.filter(l => !'ĄĆĘŁŃÓŚŹŻQVX'.includes(l));
 const EASY = 'AOIEUYMTLKPSDBR'.split('');
-const DEF = {letters: ALPHA.filter(l => !'QVX'.includes(l)), off: [], custom: [], count: 6, min: 3, max: 7, mode: 'free', keyPick: 'random', key: '', batch: 5, answers: true};
+const DEF = {letters: ALPHA.filter(l => !'QVX'.includes(l)), off: [], custom: [], count: 6, min: 3, max: 7, mode: 'free', keyPick: 'random', key: '', batch: 5, answers: true, level: 'kids', orto: Object.keys(ORTO), oMin: 3, oMax: 12};
 const KEY = 'krzyzowki-obrazkowe-v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -297,14 +320,19 @@ function loadCfg() {
 let dirty = false;
 function saveCfg() { dirty = true; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
 
+const older = () => cfg.level === 'orto';
+const lenKeys = () => older() ? ['oMin', 'oMax'] : ['min', 'max'];
+const hard = w => !older() || cfg.orto.some(k => ORTO[k].test(w));
+const kbdLetters = () => ALPHA.filter(l => cfg.letters.includes(l) || (older() && PAIRS.includes(l)));
 const allWords = () => {
   const seen = new Set(), out = [];
-  for (const x of [...cfg.custom.map(c => ({w: c.w, p: c.p, mine: true})), ...BANK.map(([w, p]) => ({w, p, mine: false}))])
+  for (const x of [...cfg.custom.map(c => ({w: c.w, p: c.p, mine: true})), ...(older() ? [...BANK, ...OLDER] : BANK).map(([w, p]) => ({w, p, mine: false}))])
     if (!seen.has(x.w)) { seen.add(x.w); out.push(x); }
   return out;
 };
 const fits = w => [...w].every(ch => cfg.letters.includes(ch));
-const usable = () => allWords().filter(x => fits(x.w) && !cfg.off.includes(x.w) && x.w.length >= cfg.min && x.w.length <= cfg.max);
+const matches = w => { const [a, b] = lenKeys(); return fits(w) && hard(w) && w.length >= cfg[a] && w.length <= cfg[b]; };
+const usable = () => allWords().filter(x => matches(x.w) && !cfg.off.includes(x.w));
 
 /* ---------- generator ---------- */
 function build(list, target) {
@@ -396,7 +424,7 @@ function assign(word, list, rnd, limit = 20000) {
 const keyOk = w => w.length >= 2 && [...w].every(ch => cfg.letters.includes(ch)) && !!assign(w, usable(), false, 3000);
 function suggestions() {
   const list = usable();
-  return allWords().filter(x => fits(x.w) && !cfg.off.includes(x.w) && x.w.length >= 3 && x.w.length <= 10 && assign(x.w, list, false, 3000))
+  return allWords().filter(x => fits(x.w) && hard(x.w) && !cfg.off.includes(x.w) && x.w.length >= 3 && x.w.length <= 10 && assign(x.w, list, false, 3000))
     .sort((a, b) => a.w.localeCompare(b.w, 'pl'));
 }
 function buildKey(word) {
@@ -472,7 +500,7 @@ function renderPlay() {
     const k = K(r, c);
     g += sol[k] ? `<div class="cell${puz.key && c === puz.key.col ? ' key' : ''}" data-k="${k}" role="button" aria-label="Kratka ${r + 1}, ${c + 1}"><b>${nums[k] || ''}</b><i></i></div>` : '<div class="void"></div>';
   }
-  const keys = ALPHA.filter(l => cfg.letters.includes(l)).map(l => `<button data-l="${l}">${l}</button>`).join('') + '<button class="del" data-l="DEL" aria-label="Usuń literę">⌫</button>';
+  const keys = kbdLetters().map(l => `<button data-l="${l}">${l}</button>`).join('') + '<button class="del" data-l="DEL" aria-label="Usuń literę">⌫</button>';
   const list = d => puz.words.filter(w => w.d === d).map(w => `<button class="clue" data-n="${w.n}" data-d="${w.d}"><span class="n">${w.n}</span><span class="dir">${d === 'h' ? '→' : '↓'}</span>${pic(w.p)}<span class="boxes">${'<span></span>'.repeat(w.w.length)}</span></button>`).join('');
   const hs = list('h'), vs = list('v');
   const kl = puz.key ? `<div class="keyline">Hasło:${puz.words.map(w => `<span data-kk="${K(w.r, puz.key.col)}"></span>`).join('')}</div>` : '';
@@ -623,8 +651,12 @@ function renderAdmin() {
   $('letters').innerHTML = ALPHA.map(l => `<button class="lt ${cfg.letters.includes(l) ? 'on' : ''}" data-l="${l}" aria-pressed="${cfg.letters.includes(l)}">${l}</button>`).join('');
   const opt = (from, to, v) => Array.from({length: to - from + 1}, (_, i) => from + i).map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('');
   $('sCount').innerHTML = opt(3, 12, cfg.count);
-  $('sMin').innerHTML = opt(2, 8, cfg.min);
-  $('sMax').innerHTML = opt(3, 12, cfg.max);
+  const [a, b] = lenKeys();
+  $('sMin').innerHTML = opt(2, 8, cfg[a]);
+  $('sMax').innerHTML = opt(3, 12, cfg[b]);
+  $('level').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === cfg.level));
+  $('ortoOpts').hidden = !older();
+  $('orto').innerHTML = Object.keys(ORTO).map(k => `<button data-o="${k}" aria-pressed="${cfg.orto.includes(k)}">${k.toLowerCase()}</button>`).join('');
   $('sBatch').innerHTML = opt(2, 20, cfg.batch);
   $('sAns').value = cfg.answers ? '1' : '0';
   renderWords();
@@ -633,17 +665,17 @@ function renderAdmin() {
 function renderWords() {
   const n = usable().length, s = $('statLine');
   const few = cfg.mode !== 'key' && n < cfg.count;
-  s.textContent = `Pasuje ${n} ${plural(n, 'słowo', 'słowa', 'słów')}` + (few ? ` – za mało na ${cfg.count} haseł, zaznacz więcej liter` : '') + (cfg.mode === 'key' ? ' (w krzyżówce z hasłem liczba wierszy = długość hasła)' : '');
+  s.textContent = `Pasuje ${n} ${plural(n, 'słowo', 'słowa', 'słów')}` + (few ? ` – za mało na ${cfg.count} haseł, zaznacz więcej liter${older() ? ' lub trudności' : ''}` : '') + (cfg.mode === 'key' ? ' (w krzyżówce z hasłem liczba wierszy = długość hasła)' : '');
   s.classList.toggle('warn', few);
   renderKey();
   const rows = allWords().filter(x => {
-    const ok = fits(x.w) && x.w.length >= cfg.min && x.w.length <= cfg.max;
+    const ok = matches(x.w);
     return filter === 'all' || (filter === 'mine' ? x.mine : ok);
   }).sort((a, b) => a.w.localeCompare(b.w, 'pl'));
   $('words').innerHTML = rows.map(x => {
-    const ok = fits(x.w) && x.w.length >= cfg.min && x.w.length <= cfg.max, off = cfg.off.includes(x.w);
+    const ok = matches(x.w), off = cfg.off.includes(x.w);
     const word = [...x.w].map(ch => cfg.letters.includes(ch) ? esc(ch) : `<u>${esc(ch)}</u>`).join('');
-    return `<button class="wd ${ok ? (off ? 'off' : 'ok') : 'no'}" data-w="${esc(x.w)}" aria-pressed="${ok && !off}" title="${off ? 'Wyłączone' : ok ? 'W użyciu' : 'Zawiera niezaznaczone litery lub ma złą długość'}">${pic(x.p)}<span>${word}</span>${x.mine ? `<span class="x" data-del="${esc(x.w)}" role="button" aria-label="Usuń ${esc(x.w)}">×</span>` : ''}</button>`;
+    return `<button class="wd ${ok ? (off ? 'off' : 'ok') : 'no'}" data-w="${esc(x.w)}" aria-pressed="${ok && !off}" title="${off ? 'Wyłączone' : ok ? 'W użyciu' : `Zawiera niezaznaczone litery${older() ? ', nie ma wybranej trudności' : ''} lub ma złą długość`}">${pic(x.p)}<span>${word}</span>${x.mine ? `<span class="x" data-del="${esc(x.w)}" role="button" aria-label="Usuń ${esc(x.w)}">×</span>` : ''}</button>`;
   }).join('') || '<p>Brak słów w tym widoku.</p>';
 }
 
@@ -752,7 +784,7 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ' && sel) { e.preventDefault(); select(sel.r, sel.c, true); return; }
   if (e.key.length === 1) {
     const ch = e.key.toLocaleUpperCase('pl');
-    if (cfg.letters.includes(ch)) { e.preventDefault(); type(ch); }
+    if (kbdLetters().includes(ch)) { e.preventDefault(); type(ch); }
   }
 });
 
@@ -763,8 +795,15 @@ $('letters').addEventListener('click', e => {
 });
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => setLetters({all: ALPHA, plain: PLAIN, easy: EASY, none: []}[b.dataset.preset]));
 $('sCount').onchange = e => { cfg.count = +e.target.value; saveCfg(); renderWords(); };
-$('sMin').onchange = e => { cfg.min = +e.target.value; if (cfg.max < cfg.min) cfg.max = cfg.min; saveCfg(); renderAdmin(); };
-$('sMax').onchange = e => { cfg.max = +e.target.value; if (cfg.min > cfg.max) cfg.min = cfg.max; saveCfg(); renderAdmin(); };
+$('sMin').onchange = e => { const [a, b] = lenKeys(); cfg[a] = +e.target.value; cfg[b] = Math.max(cfg[a], cfg[b]); saveCfg(); renderAdmin(); };
+$('sMax').onchange = e => { const [a, b] = lenKeys(); cfg[b] = +e.target.value; cfg[a] = Math.min(cfg[a], cfg[b]); saveCfg(); renderAdmin(); };
+$('level').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.level = b.dataset.v; saveCfg(); renderAdmin(); });
+$('orto').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.o, next = Object.keys(ORTO).filter(x => cfg.orto.includes(x) !== (x === k));
+  if (!next.length) return; // at least one must stay on
+  cfg.orto = next; saveCfg(); renderAdmin();
+});
 $('filter').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   filter = b.dataset.f;
@@ -809,7 +848,7 @@ $('addForm').addEventListener('submit', e => {
   cfg.off = cfg.off.filter(x => x !== w);
   saveCfg();
   const missing = [...new Set([...w].filter(ch => !cfg.letters.includes(ch)))];
-  err.textContent = missing.length ? `Dodano „${w}”. Uwaga: litery ${missing.join(' ')} nie są zaznaczone, więc słowo jeszcze nie trafi do krzyżówki.` : `Dodano „${w}”.`;
+  err.textContent = missing.length ? `Dodano „${w}”. Uwaga: litery ${missing.join(' ')} nie są zaznaczone, więc słowo jeszcze nie trafi do krzyżówki.` : `Dodano „${w}”.${hard(w) ? '' : ' Uwaga: słowo nie ma wybranej trudności, więc trafi tylko do poziomu dla młodszych.'}`;
   $('aWord').value = ''; $('aEmoji').value = ''; $('aFile').value = ''; $('aPrev').innerHTML = ''; pending = null;
   renderWords();
 });
