@@ -243,9 +243,23 @@ select,input[type=text]{min-height:44px;font-size:16px;border-radius:12px;border
     <p class="err" id="aErr"></p>
   </form>
 
+  <div class="box" id="syncBox" hidden>
+    <h2>Synchronizacja (opcjonalna)</h2>
+    <p>Aplikacja działa w pełni bez logowania. Jeśli chcesz mieć te same ustawienia i własne obrazki na kilku urządzeniach, połącz ją ze swoim Dyskiem Google. Aplikacja widzi tam tylko swój własny, ukryty folder.</p>
+    <p class="stat" id="syncStat" role="status"></p>
+    <div class="row" id="syncAsk" hidden style="margin-top:12px">
+      <button class="btn main" id="bSyncTake">Weź ustawienia z Dysku</button>
+      <button class="btn" id="bSyncKeep">Zostaw te z tego urządzenia</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn blue" id="bSync"></button>
+      <button class="btn" id="bSyncOff">Odłącz to urządzenie</button>
+    </div>
+  </div>
+
   <div class="box">
     <h2>Przywracanie</h2>
-    <p>Ustawienia zapisują się w tej przeglądarce.</p>
+    <p>Ustawienia zapisują się w tej przeglądarce, także bez synchronizacji.</p>
     <button class="btn" id="bReset">Przywróć ustawienia domyślne</button>
     <p class="note" id="resetNote"></p>
   </div>
@@ -318,7 +332,7 @@ function loadCfg() {
   return structuredClone(DEF);
 }
 let dirty = false;
-function saveCfg() { dirty = true; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
+function saveCfg() { dirty = true; noteChange(); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
 
 const older = () => cfg.level === 'orto';
 const lenKeys = () => older() ? ['oMin', 'oMax'] : ['min', 'max'];
@@ -720,6 +734,154 @@ function readImg(file) {
   });
 }
 
+/* ---------- optional sync with the parent's own Google Drive ---------- */
+// Public OAuth client ID from Google Cloud (not a secret). While it is empty the whole feature stays hidden.
+const CLIENT_ID = '955754293878-a7gtmtik5m4o8ipmm0ktrtderprh1uj2.apps.googleusercontent.com';
+const AUTH = 'https://accounts.google.com', API = 'https://www.googleapis.com';
+const SCOPE = API + '/auth/drive.appdata';
+const SYNC_KEY = 'krzyzowki-sync-v1', TOKEN_KEY = 'krzyzowki-token', TRIP_KEY = 'krzyzowki-trip', QUIET_KEY = 'krzyzowki-no-auto';
+const canSync = !!CLIENT_ID && /^https?:$/.test(location.protocol) && window.self === window.top;
+const read = (st, k) => { try { return JSON.parse(st.getItem(k)); } catch (e) { return null; } };
+const write = (st, k, v) => { try { v == null ? st.removeItem(k) : st.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+// {on, email, base: savedAt of the last version shared with Drive, changed: local edits not sent yet, at: time of the last edit}
+let sync = canSync && read(localStorage, SYNC_KEY) || {on: false};
+let syncMsg = '', syncBad = false, syncBusy = false, syncAgain = false, syncTimer = 0, edits = 0, remote = null, resume = null;
+const setSync = o => { sync = {...sync, ...o}; write(localStorage, SYNC_KEY, sync); };
+const token = () => { const t = canSync && read(sessionStorage, TOKEN_KEY); return t && t.until > Date.now() ? t.value : null; };
+const say = (msg, isBad = false) => { syncMsg = msg; syncBad = isBad; renderSync(); };
+
+function noteChange() {
+  if (!sync.on) return;
+  edits++; setSync({changed: true, at: Date.now()});
+  clearTimeout(syncTimer);
+  if (token()) syncTimer = setTimeout(syncNow, 1500); else if (!remote) say('');
+}
+
+function renderSync() {
+  $('syncBox').hidden = !canSync;
+  if (!canSync) return;
+  const live = !!token();
+  $('syncAsk').hidden = !remote;
+  $('bSync').hidden = !!remote;
+  $('bSync').disabled = syncBusy;
+  $('bSync').textContent = !sync.on ? 'Połącz z Dyskiem Google' : live ? 'Synchronizuj teraz' : 'Połącz ponownie';
+  $('bSyncOff').hidden = !sync.on;
+  $('syncStat').textContent = syncMsg || (!sync.on ? '' : live ? 'Połączono z Dyskiem Google.' : sync.changed ? 'Zmiany czekają na wysłanie – połącz ponownie.' : 'Połączenie wygasło. Ustawienia na tym urządzeniu działają dalej.');
+  $('syncStat').classList.toggle('warn', syncBad);
+}
+
+// Whole-page redirect: unlike a popup it isn't blocked, so it can also renew access without a click.
+function goGoogle(silent) {
+  const state = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (!write(sessionStorage, TRIP_KEY, {state, silent, snap: {puz, ent, sel, adult, dirty}})) { say('Przeglądarka blokuje zapis danych, więc synchronizacja nie zadziała.', true); return; }
+  const q = new URLSearchParams({client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/index\.html$/, ''), response_type: 'token', scope: SCOPE, state});
+  if (sync.on && sync.email) q.set('login_hint', sync.email);
+  if (silent) q.set('prompt', 'none'); else if (!sync.on) q.set('prompt', 'select_account');
+  const url = AUTH + '/o/oauth2/v2/auth?' + q;
+  silent ? location.replace(url) : location.assign(url);
+}
+
+// Runs before anything is drawn: takes Google's answer out of the address bar.
+function backFromGoogle() {
+  if (!canSync) return;
+  const trip = read(sessionStorage, TRIP_KEY), h = new URLSearchParams(location.hash.slice(1));
+  write(sessionStorage, TRIP_KEY, null);
+  if (h.has('access_token') || (h.has('error') && h.has('state'))) history.replaceState(null, '', location.pathname + location.search + '#panel');
+  else { if (trip) { resume = trip.snap; write(sessionStorage, QUIET_KEY, true); } return; }
+  if (!trip || h.get('state') !== trip.state) return;
+  resume = trip.snap;
+  if (h.has('error')) {
+    write(sessionStorage, QUIET_KEY, true);
+    if (!trip.silent) { syncMsg = h.get('error') === 'access_denied' ? 'Nie połączono z Dyskiem. Aplikacja działa dalej jak dotąd.' : 'Google nie pozwolił na połączenie. Spróbuj ponownie później.'; syncBad = true; }
+    return;
+  }
+  if (!(h.get('scope') || SCOPE).split(' ').includes(SCOPE)) { syncMsg = 'Brakuje zgody na zapis w folderze aplikacji. Połącz ponownie i zaznacz tę zgodę.'; syncBad = true; return; }
+  write(sessionStorage, TOKEN_KEY, {value: h.get('access_token'), until: Date.now() + (+h.get('expires_in') - 60) * 1000});
+  write(sessionStorage, QUIET_KEY, null);
+  if (!sync.on) setSync({on: true, email: '', base: null, changed: false, at: 0});
+}
+
+async function api(path, opt = {}) {
+  const res = await fetch(API + path, {...opt, headers: {...opt.headers, Authorization: 'Bearer ' + token()}, cache: 'no-store', signal: AbortSignal.timeout(20000)});
+  if (res.status === 401) { write(sessionStorage, TOKEN_KEY, null); throw Error('auth'); }
+  if (!res.ok) throw Error('http ' + res.status);
+  return res.json();
+}
+const same = (a, b) => { const n = c => JSON.stringify(Object.keys(DEF).map(k => c[k] ?? DEF[k])); return n(a) === n(b); };
+const validDoc = d => !!d && +d.savedAt > 0 && !!d.cfg && ['letters', 'off', 'custom', 'orto'].every(k => d.cfg[k] === undefined || Array.isArray(d.cfg[k])) && Array.isArray(d.cfg.letters);
+
+function applyRemote(doc) {
+  const next = {...structuredClone(DEF), ...doc.cfg};
+  // If it doesn't fit, keep the old settings; otherwise a later edit would overwrite Drive with stale data.
+  if (!write(localStorage, KEY, next)) throw Error('quota');
+  cfg = next; dirty = true;
+  setSync({base: doc.savedAt, changed: false});
+  if (!$('panel').hidden) renderAdmin();
+}
+async function upload(id) {
+  const n = edits, savedAt = Math.max(Date.now(), (sync.base || 0) + 1), body = JSON.stringify({savedAt, cfg});
+  if (id) await api('/upload/drive/v3/files/' + id + '?uploadType=media', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body});
+  else {
+    const b = 'krzyzowki' + crypto.getRandomValues(new Uint32Array(2)).join('');
+    const part = t => '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + t + '\r\n';
+    await api('/upload/drive/v3/files?uploadType=multipart', {method: 'POST', headers: {'Content-Type': 'multipart/related; boundary=' + b}, body: part(JSON.stringify({name: 'krzyzowki.json', parents: ['appDataFolder']})) + part(body) + '--' + b + '--'});
+  }
+  setSync({base: savedAt, changed: edits !== n});
+}
+
+async function syncNow(choice) {
+  if (!sync.on || !token()) { if (!remote) syncMsg = ''; renderSync(); return; }
+  if (syncBusy) { syncAgain = true; return; }
+  if (remote && !choice) return; // waiting for the parent's decision
+  syncBusy = true; clearTimeout(syncTimer); say('Synchronizuję…');
+  try {
+    const me = (await api('/drive/v3/about?fields=user(emailAddress)')).user?.emailAddress || '';
+    if (me !== sync.email) setSync(sync.email ? {email: me, base: null} : {email: me}); // another account: compare from scratch
+    const q = new URLSearchParams({spaces: 'appDataFolder', q: "name = 'krzyzowki.json'", orderBy: 'modifiedTime desc', fields: 'files(id)'});
+    const id = (await api('/drive/v3/files?' + q)).files?.[0]?.id;
+    const doc = id ? await api('/drive/v3/files/' + id + '?alt=media') : null;
+    if (id && !validDoc(doc)) throw Error('format');
+    if (!sync.on) return;
+    remote = null;
+    if (!doc) await upload();
+    else if (choice === 'keep') await upload(id);
+    else if (choice === 'take') applyRemote(doc);
+    else if (!sync.base) {
+      if (same(cfg, doc.cfg)) setSync({base: doc.savedAt, changed: false});
+      else if (same(cfg, DEF)) applyRemote(doc);
+      else { remote = doc; say('Na Dysku są już zapisane inne ustawienia. Których użyć?'); return; }
+    }
+    else if (sync.changed && (doc.savedAt === sync.base || sync.at >= doc.savedAt)) await upload(id);
+    else if (doc.savedAt !== sync.base) applyRemote(doc);
+    say('Zsynchronizowano o ' + new Date().toLocaleTimeString('pl', {hour: '2-digit', minute: '2-digit'}) + (sync.email ? ' (' + sync.email + ')' : '') + '.');
+  } catch (e) {
+    say({auth: 'Połączenie z Dyskiem wygasło. Połącz ponownie.', quota: 'Ustawienia z Dysku nie mieszczą się w pamięci tej przeglądarki. Nic nie zmieniono.', format: 'Nie udało się odczytać pliku z Dysku. Nic nie zmieniono.', 'http 403': 'Google odmówił dostępu do Dysku (błąd 403).'}[e.message] || 'Nie udało się połączyć z Dyskiem. Ustawienia są zapisane na tym urządzeniu.', true);
+  } finally {
+    syncBusy = false; renderSync();
+    if (syncAgain) { syncAgain = false; syncNow(); }
+  }
+}
+
+// On entering the panel: sync, and renew access first if it has expired. At most one automatic attempt per tab.
+async function autoSync() {
+  if (!canSync || !sync.on) return;
+  if (token()) { syncNow(); return; }
+  if (read(sessionStorage, QUIET_KEY) || !navigator.onLine) return;
+  // Don't leave the app for a page that can't load.
+  try { await fetch(AUTH + '/generate_204', {mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(4000)}); } catch (e) { return; }
+  if (sync.on && !token() && !$('panel').hidden) goGoogle(true);
+}
+
+$('bSync').onclick = () => { syncMsg = ''; syncBad = false; token() && sync.on ? syncNow() : goGoogle(false); };
+$('bSyncTake').onclick = () => syncNow('take');
+$('bSyncKeep').onclick = () => syncNow('keep');
+$('bSyncOff').onclick = () => {
+  clearTimeout(syncTimer); sync = {on: false}; remote = null;
+  write(localStorage, SYNC_KEY, null); write(sessionStorage, TOKEN_KEY, null);
+  say('Odłączono. Ustawienia zostały na tym urządzeniu, a kopia na Dysku się nie zmieniła.');
+};
+backFromGoogle();
+
 /* ---------- routing & gate ---------- */
 let gateAns = 0;
 function route() {
@@ -730,7 +892,7 @@ function route() {
   $('panel').hidden = h !== 'panel';
   $('navPlay').toggleAttribute('aria-current', h === 'krzyzowka');
   $('navAdmin').toggleAttribute('aria-current', h === 'panel');
-  if (h === 'panel') renderAdmin(); else if (!puz || dirty) newPuzzle(); else renderPlay();
+  if (h === 'panel') { renderAdmin(); renderSync(); autoSync(); } else if (!puz || dirty) newPuzzle(); else renderPlay();
 }
 function openGate() {
   const a = 6 + (Math.random() * 4 | 0), b = 6 + (Math.random() * 4 | 0);
@@ -852,7 +1014,10 @@ $('addForm').addEventListener('submit', e => {
   $('aWord').value = ''; $('aEmoji').value = ''; $('aFile').value = ''; $('aPrev').innerHTML = ''; pending = null;
   renderWords();
 });
-$('bReset').onclick = () => { cfg = structuredClone(DEF); saveCfg(); renderAdmin(); $('resetNote').textContent = 'Przywrócono ustawienia domyślne (własne słowa zostały usunięte).'; };
+$('bReset').onclick = () => {
+  if (sync.on && !confirm('Synchronizacja jest włączona, więc ustawienia i własne obrazki znikną też z Dysku i z innych połączonych urządzeń. Kontynuować?')) return;
+  cfg = structuredClone(DEF); saveCfg(); renderAdmin(); $('resetNote').textContent = 'Przywrócono ustawienia domyślne (własne słowa zostały usunięte).';
+};
 
 $('gateForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -866,10 +1031,11 @@ addEventListener('hashchange', route);
 const hot = window.claude?.hot;
 hot?.snapshot(() => ({puz, ent, sel, adult}));
 const start = d => {
-  if (d && d.puz) { puz = d.puz; ent = d.ent || {}; sel = d.sel || null; adult = !!d.adult; index(); }
+  if (d) { adult = !!d.adult; dirty = !!d.dirty; }
+  if (d && d.puz) { puz = d.puz; ent = d.ent || {}; sel = d.sel || null; index(); }
   route();
 };
-hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+resume ? start(resume) : hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }
 </script>
 </body>
