@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krzyżówki obrazkowe</title>
+<meta name="claude:search" content="Generator losowych krzyżówek obrazkowych dla dzieci: zamiast opisów hasła są obrazkami, a dziecko wpisuje litery w kratki klawiaturą ekranową lub zwykłą. W panelu rodzica wybiera się litery, z których mogą składać się hasła, liczbę i długość haseł oraz dodaje własne słowa z obrazkami. Można też ułożyć krzyżówkę z hasłem w wyróżnionej kolumnie, wybierając hasło samodzielnie lub z listy podpowiedzi. Można też wydrukować zestaw kilku krzyżówek z kartką rozwiązań. Kolorowa, słoneczna plansza w stylu dziecięcej łamigłówki.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6da,#161b38);--ink:light-dark(#1d2340,#f6f2e4);--mut:light-dark(#5d6385,#a9aed0);--card:light-dark(#ffffff,#222a52);--soft:light-dark(#ffe8a3,#2c3566);--sun:#ffc93c;--sky:#3a86ff;--coral:#ff5a5f;--ok:#2bb673;--line:#1d2340;--emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+header{background:var(--sun);color:#1d2340}
+.bar{max-width:1240px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:800}
+nav{display:flex;gap:8px}
+nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;text-decoration:none;color:#1d2340;font-weight:700;border:3px solid #1d2340}
+nav a[aria-current]{background:#1d2340;color:var(--sun)}
+main{max-width:1240px;margin:auto;padding:16px}
+.view[hidden]{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.btn{min-height:44px;padding:0 18px;border-radius:14px;border:3px solid var(--line);background:var(--card);font-weight:700;box-shadow:0 4px 0 var(--line)}
+:root[data-theme=dark] .btn,.btn{--line:light-dark(#1d2340,#0b0e22)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.main{background:var(--coral);color:#fff}
+.btn.blue{background:var(--sky);color:#fff}
+.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--sky);border-radius:24px;padding:clamp(10px,3vw,24px);display:grid;justify-items:center;gap:16px;background-image:radial-gradient(circle at 20px 20px,#ffffff22 6px,transparent 7px);background-size:40px 40px}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));width:min(100%,calc(var(--cols)*58px));container-type:inline-size;gap:0}
+.cell{position:relative;aspect-ratio:1;background:#fffdf5;border:2px solid #1d2340;margin:-1px;display:grid;place-items:center;cursor:pointer;color:#1d2340;user-select:none}
+.cell i{font-style:normal;font-weight:800;font-size:calc(100cqw / var(--cols) * .56);line-height:1}
+.cell b{position:absolute;top:1px;left:3px;font-size:max(11px,calc(100cqw / var(--cols) * .24));line-height:1;font-weight:700;color:var(--coral)}
+.cell.hl{background:#ffe8a3}
+.cell.key{background:#ffcfd1;border-color:#c81d25}
+.cell.key.hl{background:#ffb98a}
+.keyline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;background:#fffdf5;color:#1d2340;border-radius:16px;padding:8px 14px;font-weight:800;font-size:20px}
+.keyline span{width:38px;height:42px;border:3px solid #c81d25;border-radius:8px;display:grid;place-items:center;font-size:22px;background:#ffcfd1}
+.kl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.kl span{padding:2px 10px;border-radius:999px;background:light-dark(#c9f2da,#1f5a42);font-weight:700;font-size:15px}
+.kl span.no{background:#ffc2c4;color:#8a1016}
+.box h3{margin:16px 0 0;font-size:20px}
+#kSugg{max-height:420px;overflow-y:auto;padding:2px}
+[hidden]{display:none!important}
+.cell.cur{background:var(--sun);box-shadow:inset 0 0 0 3px #1d2340;z-index:1}
+.cell.bad{background:#ffc2c4}.cell.bad i{color:#c81d25}
+.cell.good{background:#c9f2da}
+.void{aspect-ratio:1}
+.kbd{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+.kbd button{min-width:44px;min-height:48px;border-radius:12px;border:3px solid #1d2340;background:#fffdf5;color:#1d2340;font-weight:800;font-size:20px;box-shadow:0 3px 0 #1d2340;padding:0 6px}
+.kbd button:active{transform:translateY(2px);box-shadow:0 1px 0 #1d2340}
+.kbd .del{background:var(--coral);color:#fff;min-width:72px}
+.clues h2{margin:0 0 8px;font-size:26px;line-height:1.1}
+.clues section+section{margin-top:18px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.clue{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:2px;padding:8px 8px 10px;border-radius:18px;border:3px solid transparent;background:var(--card);position:relative;text-align:center;box-shadow:0 3px 0 light-dark(#e6d79f,#0b0e22)}
+.clue.on{border-color:var(--coral)}
+.clue.done{background:light-dark(#c9f2da,#1f5a42)}
+.clue .n{position:absolute;top:6px;left:8px;background:var(--coral);color:#fff;border-radius:999px;min-width:30px;height:30px;display:grid;place-items:center;font-weight:800;padding:0 6px}
+.clue .dir{position:absolute;top:6px;right:10px;font-weight:800;color:var(--sky);font-size:20px}
+.pic{font-family:var(--emoji);font-size:64px;line-height:1.15;display:block}
+img.pic{width:72px;height:72px;object-fit:contain}
+.boxes{display:flex;gap:3px}
+.boxes span{width:12px;height:12px;border:2px solid var(--mut);border-radius:3px}
+.clue.done .boxes span{background:var(--ok);border-color:var(--ok)}
+.msg{background:var(--card);border-radius:18px;padding:20px;text-align:center}
+.win{position:fixed;inset:0;display:grid;place-items:center;background:#1d234099;z-index:9;padding:16px}
+.win[hidden]{display:none}
+.win div{background:var(--sun);color:#1d2340;border-radius:28px;padding:28px 36px;text-align:center;border:4px solid #1d2340;max-width:420px}
+.win p{font-size:44px;font-weight:800;margin:0 0 4px;line-height:1.1}
+.panel{display:grid;gap:20px}
+.box{background:var(--card);border-radius:22px;padding:20px}
+.box h2{margin:0 0 4px;font-size:26px;line-height:1.1}
+.box>p{margin:0 0 12px;color:var(--mut)}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-bottom:12px}
+.lt{min-height:48px;border-radius:12px;border:3px solid var(--mut);background:transparent;font-weight:800;font-size:20px;color:var(--mut)}
+.lt.on{background:var(--sun);border-color:#1d2340;color:#1d2340}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{display:grid;gap:4px;font-weight:700}
+select,input[type=text]{min-height:44px;font-size:16px;border-radius:12px;border:2px solid var(--mut);background:var(--bg);padding:0 12px}
+.stat{font-size:22px;font-weight:800;margin:0}
+.stat.warn{color:var(--coral)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.wd{position:relative;display:grid;justify-items:center;border-radius:14px;border:2px solid transparent;background:var(--bg);padding:6px 4px;font-weight:700;font-size:15px;letter-spacing:.02em}
+.wd .pic{font-size:38px}
+.wd img.pic{width:44px;height:44px}
+.wd.off{opacity:.45;text-decoration:line-through}
+.wd.no{opacity:.4}
+.wd.ok{border-color:var(--ok)}
+.wd u{color:var(--coral);text-decoration:none}
+.wd .x{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:999px;border:0;background:var(--coral);color:#fff;font-weight:800;line-height:1}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filter button{min-height:40px;border-radius:999px;padding:0 14px;border:2px solid var(--mut);background:transparent;font-weight:700}
+.filter button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.prev{display:flex;align-items:center;gap:12px;min-height:80px}
+.err{color:var(--coral);font-weight:700;min-height:1.5em;margin:8px 0 0}
+.gate{position:fixed;inset:0;background:#1d2340aa;display:grid;place-items:center;z-index:10;padding:16px}
+.gate[hidden]{display:none}
+.gate form{background:var(--card);border-radius:22px;padding:24px;display:grid;gap:12px;max-width:360px;width:100%}
+.gate h2{margin:0;font-size:26px;line-height:1.1}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{header,.tools,.kbd,.win,.gate,#panel{display:none!important}body{background:#fff}.board{background:none;padding:0}.cell i{display:none}.cell.hl,.cell.cur{background:#fff;box-shadow:none}.play{grid-template-columns:1fr}.clue{box-shadow:none;border:2px solid #ccc}}
+#sheets{display:none}
+@media print{body.batch main{display:none}body.batch #sheets{display:block}}
+</style>
+<style id="sheetCss">
+@page{size:A4 portrait;margin:12mm}
+.sheet{width:186mm;color:#000;font:14px/1.3 "Baloo 2",system-ui,sans-serif;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet:last-child{break-after:auto}
+.sheet *{box-sizing:border-box}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;height:14mm;background:none;color:#000}
+.sheet h2{font-size:22px;line-height:1;margin:0}
+.sheet h3{font-size:16px;line-height:7mm;height:7mm;margin:0}
+.sheet .gr{display:grid;grid-template-columns:repeat(var(--w),var(--s));grid-auto-rows:var(--s);width:max-content;margin:0 auto 4mm;font-weight:800;font-size:calc(var(--s)*.62);line-height:1}
+.sheet .c{position:relative;display:grid;place-items:center;border:.4mm solid #000;margin:-.2mm;background:#fff}
+.sheet .k{background:#ffd9da;border:.7mm solid #c81d25;z-index:1}
+.sheet .c b{position:absolute;top:.4mm;left:.7mm;font-size:calc(var(--s)*.26);line-height:1}
+.sheet .kw{display:flex;gap:1.5mm;justify-content:center;align-items:center;height:14mm;font-size:18px;font-weight:800}
+.sheet .kw span{width:10mm;height:10mm;border:.7mm solid #c81d25;background:#ffd9da}
+.sheet .cl{display:grid;grid-template-columns:repeat(6,1fr);gap:2mm}
+.sheet .cl div{height:23mm;border:.3mm solid #999;border-radius:3mm;position:relative;display:grid;place-items:center}
+.sheet .cl b{position:absolute;top:1mm;left:1.5mm;font-size:16px;line-height:1}
+.sheet .pic{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:14mm;line-height:1.1;display:block}
+.sheet img.pic{width:17mm;height:17mm;object-fit:contain}
+.sheet .ans{display:flex;flex-wrap:wrap;gap:6mm 8mm;align-items:flex-start}
+.sheet .ans section{break-inside:avoid}
+.sheet .ans p{margin:0 0 1mm;font-weight:700}
+.sheet .ans .gr{margin:0}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Krzyżówki obrazkowe</h1>
+  <nav><a href="#krzyzowka" id="navPlay">Krzyżówka</a><a href="#panel" id="navAdmin">Panel rodzica</a></nav>
+</div></header>
+
+<main>
+<section class="view" id="krzyzowka">
+  <div class="tools">
+    <button class="btn main" id="bNew">Nowa krzyżówka</button>
+    <button class="btn blue" id="bCheck">Sprawdź</button>
+    <button class="btn" id="bHint">Podpowiedź</button>
+    <button class="btn" id="bShow">Pokaż rozwiązanie</button>
+    <button class="btn" id="bPrint" hidden>Drukuj</button>
+  </div>
+  <div class="play" id="play"></div>
+</section>
+
+<section class="view panel" id="panel" hidden>
+  <div class="box">
+    <h2>Litery</h2>
+    <p>Hasła będą się składać wyłącznie z zaznaczonych liter. Te same litery pojawią się na klawiaturze dziecka.</p>
+    <div class="letters" id="letters"></div>
+    <div class="row">
+      <button class="btn" data-preset="all">Wszystkie</button>
+      <button class="btn" data-preset="plain">Bez polskich znaków</button>
+      <button class="btn" data-preset="easy">Pierwsze litery</button>
+      <button class="btn" data-preset="none">Wyczyść</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Ustawienia</h2>
+    <p id="statLine" class="stat"></p>
+    <div class="set">
+      <label>Liczba haseł w krzyżówce<select id="sCount"></select></label>
+      <label>Najkrótsze hasło<select id="sMin"></select></label>
+      <label>Najdłuższe hasło<select id="sMax"></select></label>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Hasło krzyżówki</h2>
+    <p>W krzyżówce z hasłem każdy obrazek to jeden wiersz, a litery w czerwonej kolumnie, czytane z góry na dół, tworzą hasło.</p>
+    <div class="filter" id="mode">
+      <button data-m="free" aria-pressed="true">Bez hasła</button>
+      <button data-m="key" aria-pressed="false">Z hasłem</button>
+    </div>
+    <div id="keyOpts" hidden>
+      <div class="filter" id="kPick">
+        <button data-k="random" aria-pressed="true">Losuj hasło z podpowiedzi</button>
+        <button data-k="own" aria-pressed="false">Moje hasło</button>
+      </div>
+      <label id="kWordL">Moje hasło<input type="text" id="kWord" maxlength="12" autocomplete="off" placeholder="np. ZIMA"></label>
+      <div id="kInfo"></div>
+      <h3>Podpowiedzi</h3>
+      <p class="note">Słowa, które da się ułożyć jako hasło z zaznaczonych liter i włączonych obrazków. Kliknij, aby wybrać je jako swoje hasło.</p>
+      <div class="words" id="kSugg"></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Zestaw do wydruku</h2>
+    <p>Układa kilka różnych krzyżówek według powyższych ustawień, każdą na osobnej kartce A4. Nie pojawiają się w aplikacji dziecka.</p>
+    <div class="set">
+      <label>Liczba krzyżówek<select id="sBatch"></select></label>
+      <label>Kartka z rozwiązaniami<select id="sAns"><option value="1">Dołącz na końcu</option><option value="0">Nie dołączaj</option></select></label>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn main" id="bBatch">Drukuj zestaw</button></div>
+    <p class="note" id="batchNote" role="status"></p>
+  </div>
+
+  <div class="box">
+    <h2>Słowa i obrazki</h2>
+    <p>Zielona ramka – słowo może trafić do krzyżówki. Kliknij słowo, aby je wyłączyć lub włączyć. Czerwone litery nie są zaznaczone.</p>
+    <div class="filter" id="filter">
+      <button data-f="ok" aria-pressed="true">Pasujące</button>
+      <button data-f="all" aria-pressed="false">Wszystkie</button>
+      <button data-f="mine" aria-pressed="false">Moje</button>
+    </div>
+    <div class="words" id="words"></div>
+  </div>
+
+  <form class="box" id="addForm">
+    <h2>Dodaj własne hasło</h2>
+    <p>Wpisz słowo i wybierz obrazek: emoji albo własne zdjęcie lub rysunek.</p>
+    <div class="add">
+      <label>Słowo<input type="text" id="aWord" maxlength="14" autocomplete="off" placeholder="np. BABCIA"></label>
+      <label>Emoji<input type="text" id="aEmoji" maxlength="8" autocomplete="off" placeholder="np. 👵"></label>
+      <label>…albo obrazek z pliku<input type="file" id="aFile" accept="image/*"></label>
+      <div class="prev"><span id="aPrev"></span><button class="btn main" type="submit">Dodaj</button></div>
+    </div>
+    <p class="err" id="aErr"></p>
+  </form>
+
+  <div class="box">
+    <h2>Przywracanie</h2>
+    <p>Ustawienia zapisują się w tej przeglądarce.</p>
+    <button class="btn" id="bReset">Przywróć ustawienia domyślne</button>
+    <p class="note" id="resetNote"></p>
+  </div>
+</section>
+</main>
+
+<div id="sheets"></div>
+
+<div class="win" id="win" hidden><div><p>Brawo!</p><div style="font-family:var(--emoji);font-size:56px">🎉🏆🎉</div><p style="font-size:20px" id="winTxt">Cała krzyżówka rozwiązana.</p><button class="btn main" id="bWinNew">Następna krzyżówka</button></div></div>
+
+<div class="gate" id="gate" hidden><form id="gateForm">
+  <h2>Tylko dla dorosłych</h2>
+  <label><span id="gateQ"></span><input type="text" id="gateA" inputmode="numeric" autocomplete="off"></label>
+  <div class="row"><button class="btn main" type="submit">Wejdź</button><button class="btn" type="button" id="gateNo">Anuluj</button></div>
+  <p class="err" id="gateErr"></p>
+</form></div>
+
+<script>
+{
+const ALPHA = 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ'.split('');
+const BANK = [
+ ['KOT','🐱'],['PIES','🐶'],['KOŃ','🐴'],['KROWA','🐮'],['ŚWINIA','🐷'],['OWCA','🐑'],['KOZA','🐐'],['KURA','🐔'],['KOGUT','🐓'],['KACZKA','🦆'],
+ ['ŻABA','🐸'],['RYBA','🐟'],['MYSZ','🐭'],['LEW','🦁'],['TYGRYS','🐯'],['SŁOŃ','🐘'],['ŻYRAFA','🦒'],['ZEBRA','🦓'],['MAŁPA','🐒'],['MIŚ','🧸'],
+ ['LIS','🦊'],['WILK','🐺'],['JEŻ','🦔'],['SOWA','🦉'],['PTAK','🐦'],['ORZEŁ','🦅'],['PINGWIN','🐧'],['WĄŻ','🐍'],['ŻÓŁW','🐢'],['KRAB','🦀'],
+ ['PSZCZOŁA','🐝'],['MRÓWKA','🐜'],['MOTYL','🦋'],['ŚLIMAK','🐌'],['PAJĄK','🕷️'],['DELFIN','🐬'],['WIELORYB','🐳'],['REKIN','🦈'],['OŚMIORNICA','🐙'],['KRÓLIK','🐰'],
+ ['WIEWIÓRKA','🐿️'],['KANGUR','🦘'],['WIELBŁĄD','🐫'],['NOSOROŻEC','🦏'],['PAPUGA','🦜'],['ŁABĘDŹ','🦢'],['SMOK','🐉'],['BÓBR','🦫'],['FOKA','🦭'],['KOALA','🐨'],
+ ['PANDA','🐼'],['BIEDRONKA','🐞'],['DINOZAUR','🦖'],['JEDNOROŻEC','🦄'],['NIETOPERZ','🦇'],
+ ['JABŁKO','🍎'],['GRUSZKA','🍐'],['BANAN','🍌'],['CYTRYNA','🍋'],['ARBUZ','🍉'],['WINOGRONA','🍇'],['TRUSKAWKA','🍓'],['WIŚNIE','🍒'],['ANANAS','🍍'],['KOKOS','🥥'],
+ ['KIWI','🥝'],['MARCHEW','🥕'],['KUKURYDZA','🌽'],['POMIDOR','🍅'],['OGÓREK','🥒'],['CEBULA','🧅'],['CZOSNEK','🧄'],['GRZYB','🍄'],['ZIEMNIAK','🥔'],['PAPRYKA','🫑'],
+ ['CHLEB','🍞'],['SER','🧀'],['JAJKO','🥚'],['MLEKO','🥛'],['MIÓD','🍯'],['TORT','🎂'],['LODY','🍦'],['CUKIEREK','🍬'],['PIZZA','🍕'],['ZUPA','🍲'],
+ ['PĄCZEK','🍩'],['CIASTKO','🍪'],['SÓL','🧂'],['BROKUŁ','🥦'],['AWOKADO','🥑'],['FRYTKI','🍟'],['LIZAK','🍭'],['KAWA','☕'],
+ ['DOM','🏠'],['AUTO','🚗'],['ROWER','🚲'],['STATEK','🚢'],['ŁÓDŹ','⛵'],['SAMOLOT','✈️'],['RAKIETA','🚀'],['POCIĄG','🚂'],['AUTOBUS','🚌'],['TRAKTOR','🚜'],
+ ['HELIKOPTER','🚁'],['KLUCZ','🔑'],['ZAMEK','🏰'],['KORONA','👑'],['PARASOL','☂️'],['BALON','🎈'],['PIŁKA','⚽'],['KSIĄŻKA','📕'],['OŁÓWEK','✏️'],['NOŻYCZKI','✂️'],
+ ['ZEGAR','⏰'],['ŻARÓWKA','💡'],['TELEFON','📱'],['GITARA','🎸'],['BĘBEN','🥁'],['TRĄBKA','🎺'],['SKRZYPCE','🎻'],['PREZENT','🎁'],['KAPELUSZ','🎩'],['BUT','👟'],
+ ['SKARPETA','🧦'],['SPODNIE','👖'],['SUKIENKA','👗'],['CZAPKA','🧢'],['OKULARY','👓'],['ŁYŻKA','🥄'],['MŁOTEK','🔨'],['MAGNES','🧲'],['ŚWIECA','🕯️'],['DZWONEK','🔔'],
+ ['ŁÓŻKO','🛏️'],['KRZESŁO','🪑'],['DRZWI','🚪'],['LUSTRO','🪞'],['MIOTŁA','🧹'],['KOMPUTER','💻'],['NAMIOT','⛺'],['KOTWICA','⚓'],['LATAWIEC','🪁'],['ROBOT','🤖'],
+ ['TORBA','👜'],['KOSZULKA','👕'],['RĘKAWICZKI','🧤'],['SZALIK','🧣'],['MEDAL','🏅'],['PUCHAR','🏆'],['SANKI','🛷'],['NARTY','🎿'],['FLAGA','🚩'],['MAPA','🗺️'],
+ ['KOSTKA','🎲'],['LIST','✉️'],
+ ['SŁOŃCE','☀️'],['KSIĘŻYC','🌙'],['GWIAZDA','⭐'],['CHMURA','☁️'],['DESZCZ','🌧️'],['TĘCZA','🌈'],['OGIEŃ','🔥'],['KROPLA','💧'],['DRZEWO','🌳'],['KWIAT','🌸'],
+ ['RÓŻA','🌹'],['TULIPAN','🌷'],['LIŚĆ','🍁'],['SŁONECZNIK','🌻'],['CHOINKA','🎄'],['GÓRA','⛰️'],['WULKAN','🌋'],['FALA','🌊'],['BAŁWAN','⛄'],['ZIEMIA','🌍'],
+ ['KAKTUS','🌵'],['PALMA','🌴'],['PIORUN','⚡'],['MUSZLA','🐚'],['KAMIEŃ','🪨'],['ŚNIEG','❄️'],
+ ['OKO','👁️'],['NOS','👃'],['UCHO','👂'],['USTA','👄'],['RĘKA','✋'],['NOGA','🦵'],['ZĄB','🦷'],['SERCE','❤️'],['MÓZG','🧠'],['STOPA','🦶'],
+ ['KLAUN','🤡'],['DUCH','👻'],['WRÓŻKA','🧚']
+];
+const PLAIN = ALPHA.filter(l => !'ĄĆĘŁŃÓŚŹŻQVX'.includes(l));
+const EASY = 'AOIEUYMTLKPSDBR'.split('');
+const DEF = {letters: ALPHA.filter(l => !'QVX'.includes(l)), off: [], custom: [], count: 6, min: 3, max: 7, mode: 'free', keyPick: 'random', key: '', batch: 5, answers: true};
+const KEY = 'krzyzowki-obrazkowe-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K = (r, c) => r + ',' + c;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pic = p => /^data:image\//.test(p) ? `<img class="pic" src="${esc(p)}" alt="">` : `<span class="pic">${esc(p)}</span>`;
+const plural = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
+
+let cfg = loadCfg();
+function loadCfg() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.letters)) return {...structuredClone(DEF), ...s}; } catch (e) {}
+  return structuredClone(DEF);
+}
+let dirty = false;
+function saveCfg() { dirty = true; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
+
+const allWords = () => {
+  const seen = new Set(), out = [];
+  for (const x of [...cfg.custom.map(c => ({w: c.w, p: c.p, mine: true})), ...BANK.map(([w, p]) => ({w, p, mine: false}))])
+    if (!seen.has(x.w)) { seen.add(x.w); out.push(x); }
+  return out;
+};
+const fits = w => [...w].every(ch => cfg.letters.includes(ch));
+const usable = () => allWords().filter(x => fits(x.w) && !cfg.off.includes(x.w) && x.w.length >= cfg.min && x.w.length <= cfg.max);
+
+/* ---------- generator ---------- */
+function build(list, target) {
+  let best = null;
+  for (let a = 0; a < 160; a++) {
+    const pool = shuffle(list.slice()).sort((x, y) => y.w.length - x.w.length + (Math.random() - .5) * 5);
+    const cells = new Map(), placed = [];
+    let b = {r0: 0, r1: 0, c0: 0, c1: 0}, cross = 0;
+    const put = (e, r, c, d) => {
+      const dr = d === 'v' ? 1 : 0, dc = 1 - dr;
+      for (let k = 0; k < e.w.length; k++) {
+        const key = K(r + dr * k, c + dc * k), cell = cells.get(key) || {ch: e.w[k], h: false, v: false};
+        cell[d] = true; cells.set(key, cell);
+      }
+      b = {r0: Math.min(b.r0, r), c0: Math.min(b.c0, c), r1: Math.max(b.r1, r + dr * (e.w.length - 1)), c1: Math.max(b.c1, c + dc * (e.w.length - 1))};
+      placed.push({w: e.w, p: e.p, r, c, d});
+    };
+    const fit = (w, r, c, d) => {
+      const dr = d === 'v' ? 1 : 0, dc = 1 - dr;
+      if (cells.has(K(r - dr, c - dc)) || cells.has(K(r + dr * w.length, c + dc * w.length))) return -1;
+      let x = 0;
+      for (let k = 0; k < w.length; k++) {
+        const rr = r + dr * k, cc = c + dc * k, cell = cells.get(K(rr, cc));
+        if (cell) { if (cell.ch !== w[k] || cell[d]) return -1; x++; }
+        else if (cells.has(K(rr + dc, cc + dr)) || cells.has(K(rr - dc, cc - dr))) return -1;
+      }
+      return x > 0 && x < w.length ? x : -1;
+    };
+    put(pool[0], 0, 0, Math.random() < .6 ? 'h' : 'v');
+    let progress = true;
+    while (placed.length < target && progress) {
+      progress = false;
+      for (const e of pool) {
+        if (placed.length >= target) break;
+        if (placed.some(p => p.w === e.w)) continue;
+        let pick = null;
+        for (const p of placed) for (let i = 0; i < p.w.length; i++) for (let j = 0; j < e.w.length; j++) {
+          if (p.w[i] !== e.w[j]) continue;
+          const d = p.d === 'h' ? 'v' : 'h';
+          const r = p.r + (p.d === 'v' ? i : 0) - (d === 'v' ? j : 0);
+          const c = p.c + (p.d === 'h' ? i : 0) - (d === 'h' ? j : 0);
+          const x = fit(e.w, r, c, d);
+          if (x < 0) continue;
+          const re = d === 'v' ? r + e.w.length - 1 : r, ce = d === 'h' ? c + e.w.length - 1 : c;
+          const H = Math.max(b.r1, re) - Math.min(b.r0, r) + 1, W = Math.max(b.c1, ce) - Math.min(b.c0, c) + 1;
+          const s = x * 3 - Math.abs(W - H) * .6 - (W * H) * .03 + Math.random() * 4;
+          if (!pick || s > pick.s) pick = {s, r, c, d, x};
+        }
+        if (pick) { put(e, pick.r, pick.c, pick.d); cross += pick.x; progress = true; }
+      }
+    }
+    const W = b.c1 - b.c0 + 1, H = b.r1 - b.r0 + 1;
+    const score = placed.length * 1000 + cross * 8 - W * H - Math.abs(W - H) * 6;
+    if (!best || score > best.score) best = {score, placed, W, H, r0: b.r0, c0: b.c0};
+    if (a > 50 && best.placed.length >= target) break;
+  }
+  const words = best.placed.map(p => ({...p, r: p.r - best.r0, c: p.c - best.c0}));
+  const starts = [...new Set(words.map(w => K(w.r, w.c)))]
+    .map(k => k.split(',').map(Number)).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  const num = new Map(starts.map((s, i) => [K(s[0], s[1]), i + 1]));
+  words.forEach(w => w.n = num.get(K(w.r, w.c)));
+  words.sort((x, y) => x.n - y.n);
+  return {W: best.W, H: best.H, words};
+}
+
+/* ---------- crossword with a key word (hasło) ---------- */
+// Picks a different row word for every letter of the key word (backtracking, rarest letters first).
+function assign(word, list, rnd, limit = 20000) {
+  const letters = [...word];
+  const cands = letters.map(ch => { const a = list.filter(x => x.w !== word && x.w.includes(ch)); return rnd ? shuffle(a) : a; });
+  if (cands.some(a => !a.length)) return null;
+  const order = letters.map((_, i) => i).sort((a, b) => cands[a].length - cands[b].length);
+  const used = new Set(), res = [];
+  let steps = 0;
+  const go = j => {
+    if (j === order.length) return true;
+    const i = order[j];
+    for (const x of cands[i]) {
+      if (++steps > limit) return false;
+      if (used.has(x.w)) continue;
+      used.add(x.w); res[i] = x;
+      if (go(j + 1)) return true;
+      used.delete(x.w);
+    }
+    return false;
+  };
+  return go(0) ? res : null;
+}
+const keyOk = w => w.length >= 2 && [...w].every(ch => cfg.letters.includes(ch)) && !!assign(w, usable(), false, 3000);
+function suggestions() {
+  const list = usable();
+  return allWords().filter(x => fits(x.w) && !cfg.off.includes(x.w) && x.w.length >= 3 && x.w.length <= 10 && assign(x.w, list, false, 3000))
+    .sort((a, b) => a.w.localeCompare(b.w, 'pl'));
+}
+function buildKey(word) {
+  const res = assign(word, usable(), true);
+  if (!res) return null;
+  const rows = res.map((x, i) => {
+    const ps = [...x.w].map((c, k) => c === word[i] ? k : -1).filter(k => k >= 0);
+    return {x, pos: ps[Math.random() * ps.length | 0]};
+  });
+  const X = Math.max(...rows.map(r => r.pos));
+  const words = rows.map((r, i) => ({w: r.x.w, p: r.x.p, r: i, c: X - r.pos, d: 'h', n: i + 1}));
+  const found = allWords().find(x => x.w === word);
+  return {W: Math.max(...words.map(w => w.c + w.w.length)), H: words.length, words, key: {w: word, col: X, p: found ? found.p : null}};
+}
+
+/* ---------- state ---------- */
+let why = '';
+let puz = null, ent = {}, sel = null, bad = new Set(), checked = false, sol = {}, nums = {}, adult = false;
+
+function mapOf(p) {
+  const sol = {}, nums = {};
+  for (const w of p ? p.words : []) {
+    nums[K(w.r, w.c)] = w.n;
+    for (let k = 0; k < w.w.length; k++) sol[K(w.r + (w.d === 'v' ? k : 0), w.c + (w.d === 'h' ? k : 0))] = w.w[k];
+  }
+  return {sol, nums};
+}
+function index() { ({sol, nums} = mapOf(puz)); }
+const cellsOf = w => [...w.w].map((_, k) => K(w.r + (w.d === 'v' ? k : 0), w.c + (w.d === 'h' ? k : 0)));
+const wordAt = (r, c, d) => puz.words.find(w => w.d === d && (d === 'h' ? w.r === r && c >= w.c && c < w.c + w.w.length : w.c === c && r >= w.r && r < w.r + w.w.length));
+const solved = w => cellsOf(w).every(k => ent[k] === sol[k]);
+
+// Makes one puzzle from the current settings, or returns null and sets `why`.
+function makePuzzle(skip = []) {
+  why = '';
+  let p;
+  if (cfg.mode === 'key') {
+    let w = cfg.key;
+    if (cfg.keyPick !== 'own') {
+      const all = shuffle(suggestions()).map(x => x.w);
+      w = all.find(x => !skip.includes(x)) || all[0];
+    }
+    p = w ? buildKey(w) : null;
+    if (!p) why = cfg.keyPick === 'own'
+      ? (cfg.key ? `Hasła „${cfg.key}” nie da się ułożyć z wybranych liter i obrazków.` : 'Nie wpisano hasła krzyżówki.')
+      : 'Z wybranych liter nie da się ułożyć żadnego hasła.';
+  } else {
+    const list = usable(), n = list.length;
+    p = n < 2 ? null : build(list, Math.min(cfg.count, n));
+    if (!p) why = `Z wybranych liter da się ułożyć ${n} ${plural(n, 'słowo', 'słowa', 'słów')}. Potrzebne są co najmniej 2.`;
+  }
+  return p;
+}
+function newPuzzle() {
+  $('win').hidden = true; dirty = false;
+  puz = makePuzzle();
+  ent = {}; bad = new Set(); checked = false;
+  index();
+  const f = puz && puz.words[0];
+  sel = f ? {r: f.r, c: f.c, d: f.d} : null;
+  renderPlay();
+}
+
+/* ---------- play view ---------- */
+function renderPlay() {
+  const el = $('play');
+  if (!puz) {
+    el.innerHTML = `<div class="msg"><p class="stat warn">Nie udało się ułożyć krzyżówki</p><p>${esc(why || 'Zmień ustawienia w panelu rodzica.')}</p><a class="btn main" href="#panel" style="display:inline-flex;align-items:center;text-decoration:none">Otwórz panel rodzica</a></div>`;
+    return;
+  }
+  let g = '';
+  for (let r = 0; r < puz.H; r++) for (let c = 0; c < puz.W; c++) {
+    const k = K(r, c);
+    g += sol[k] ? `<div class="cell${puz.key && c === puz.key.col ? ' key' : ''}" data-k="${k}" role="button" aria-label="Kratka ${r + 1}, ${c + 1}"><b>${nums[k] || ''}</b><i></i></div>` : '<div class="void"></div>';
+  }
+  const keys = ALPHA.filter(l => cfg.letters.includes(l)).map(l => `<button data-l="${l}">${l}</button>`).join('') + '<button class="del" data-l="DEL" aria-label="Usuń literę">⌫</button>';
+  const list = d => puz.words.filter(w => w.d === d).map(w => `<button class="clue" data-n="${w.n}" data-d="${w.d}"><span class="n">${w.n}</span><span class="dir">${d === 'h' ? '→' : '↓'}</span>${pic(w.p)}<span class="boxes">${'<span></span>'.repeat(w.w.length)}</span></button>`).join('');
+  const hs = list('h'), vs = list('v');
+  const kl = puz.key ? `<div class="keyline">Hasło:${puz.words.map(w => `<span data-kk="${K(w.r, puz.key.col)}"></span>`).join('')}</div>` : '';
+  el.innerHTML = `<div class="board"><div class="grid" id="grid" style="--cols:${puz.W}">${g}</div>${kl}<div class="kbd" id="kbd">${keys}</div></div>
+  <div class="clues">${hs ? `<section><h2>${puz.key ? 'Co jest na obrazkach? →' : 'Poziomo →'}</h2><div class="list">${hs}</div></section>` : ''}${vs ? `<section><h2>Pionowo ↓</h2><div class="list">${vs}</div></section>` : ''}</div>`;
+  paint();
+}
+
+function paint() {
+  if (!puz) return;
+  const w = sel && wordAt(sel.r, sel.c, sel.d), act = new Set(w ? cellsOf(w) : []);
+  document.querySelectorAll('.cell').forEach(e => {
+    const k = e.dataset.k;
+    e.querySelector('i').textContent = ent[k] || '';
+    e.classList.toggle('cur', !!sel && k === K(sel.r, sel.c));
+    e.classList.toggle('hl', act.has(k));
+    e.classList.toggle('bad', bad.has(k));
+    e.classList.toggle('good', checked && ent[k] === sol[k]);
+  });
+  document.querySelectorAll('[data-kk]').forEach(e => { e.textContent = ent[e.dataset.kk] || ''; });
+  document.querySelectorAll('.clue').forEach(e => {
+    const cw = puz.words.find(x => x.n == e.dataset.n && x.d === e.dataset.d);
+    e.classList.toggle('on', cw === w);
+    e.classList.toggle('done', solved(cw));
+  });
+}
+
+function select(r, c, toggle) {
+  if (!sol[K(r, c)]) return;
+  const same = sel && sel.r === r && sel.c === c;
+  let d = sel ? sel.d : 'h';
+  const other = d === 'h' ? 'v' : 'h';
+  if (same && toggle && wordAt(r, c, other)) d = other;
+  else if (!wordAt(r, c, d)) d = other;
+  sel = {r, c, d};
+  paint();
+}
+
+function type(ch) {
+  if (!puz || !sel) return;
+  const k = K(sel.r, sel.c);
+  ent[k] = ch; bad.delete(k); checked = false;
+  const dr = sel.d === 'v' ? 1 : 0, dc = 1 - dr, nk = K(sel.r + dr, sel.c + dc);
+  if (sol[nk] && wordAt(sel.r + dr, sel.c + dc, sel.d)) { sel.r += dr; sel.c += dc; }
+  paint();
+  winCheck();
+}
+
+function back() {
+  if (!puz || !sel) return;
+  const k = K(sel.r, sel.c);
+  bad.delete(k);
+  if (ent[k]) { delete ent[k]; paint(); return; }
+  const dr = sel.d === 'v' ? 1 : 0, dc = 1 - dr, pk = K(sel.r - dr, sel.c - dc);
+  if (sol[pk]) { sel.r -= dr; sel.c -= dc; delete ent[pk]; bad.delete(pk); }
+  paint();
+}
+
+function move(dr, dc) {
+  if (!puz || !sel) return;
+  let r = sel.r + dr, c = sel.c + dc;
+  const d = dr ? 'v' : 'h';
+  for (let i = 0; i < Math.max(puz.W, puz.H); i++, r += dr, c += dc) {
+    if (sol[K(r, c)]) {
+      sel.r = r; sel.c = c;
+      if (wordAt(r, c, d)) sel.d = d; else if (!wordAt(r, c, sel.d)) sel.d = sel.d === 'h' ? 'v' : 'h';
+      paint(); return;
+    }
+  }
+}
+
+function winCheck() {
+  if (puz && Object.keys(sol).every(k => ent[k] === sol[k])) {
+    $('winTxt').innerHTML = puz.key ? `Hasło to: <strong>${esc(puz.key.w)}</strong>${puz.key.p ? pic(puz.key.p) : ''}` : 'Cała krzyżówka rozwiązana.';
+    $('win').hidden = false; $('bWinNew').focus(); }
+}
+
+/* ---------- print set (never shown in the app) ---------- */
+function makeBatch(n) {
+  const out = [], seen = new Set(), keys = [];
+  for (let miss = 0; out.length < n && miss < 15;) {
+    const p = makePuzzle(keys);
+    if (!p) break;
+    const sig = (p.key ? p.key.w + ':' : '') + p.words.map(w => w.w).sort().join();
+    if (seen.has(sig)) { miss++; continue; }
+    seen.add(sig); out.push(p); miss = 0;
+    if (p.key) keys.push(p.key.w);
+  }
+  return out;
+}
+function gridHtml(p, size, answers) {
+  const {sol, nums} = mapOf(p);
+  let t = '';
+  for (let r = 0; r < p.H; r++) for (let c = 0; c < p.W; c++) {
+    const k = K(r, c);
+    t += sol[k] ? `<div class="c${p.key && c === p.key.col ? ' k' : ''}">${answers ? sol[k] : nums[k] ? `<b>${nums[k]}</b>` : ''}</div>` : '<div></div>';
+  }
+  return `<div class="gr" style="--w:${p.W};--s:${size.toFixed(1)}mm">${t}</div>`;
+}
+function sheetsHtml(list, answers) {
+  const pages = list.map((p, i) => {
+    const groups = [['h', p.key ? 'Co jest na obrazkach? →' : 'Poziomo →'], ['v', 'Pionowo ↓']]
+      .map(([d, t]) => [t, p.words.filter(w => w.d === d)]).filter(g => g[1].length);
+    // The grid takes whatever height the pictures leave on an A4 page (273 mm inside the margins).
+    const used = 14 + (p.key ? 14 : 0) + 10 + groups.reduce((a, g) => a + 8 + Math.ceil(g[1].length / 6) * 25, 0);
+    const size = Math.min(15, 184 / p.W, (273 - used) / p.H);
+    return `<div class="sheet"><div class="hd"><h2>Krzyżówka ${i + 1}</h2><span>Imię: ______________________</span></div>${gridHtml(p, size, false)}`
+      + (p.key ? `<div class="kw">Hasło: ${'<span></span>'.repeat(p.H)}</div>` : '')
+      + groups.map(([t, ws]) => `<h3>${t}</h3><div class="cl">${ws.map(w => `<div><b>${w.n}</b>${pic(w.p)}</div>`).join('')}</div>`).join('') + '</div>';
+  });
+  if (answers) pages.push(`<div class="sheet"><div class="hd"><h2>Rozwiązania</h2></div><div class="ans">${list.map((p, i) => `<section><p>Krzyżówka ${i + 1}${p.key ? ` – hasło: ${esc(p.key.w)}` : ''}</p>${gridHtml(p, 5, true)}</section>`).join('')}</div></div>`);
+  return pages.join('');
+}
+const framed = window.self !== window.top;
+let saver = null;
+if (framed) {
+  // The claude.ai frame blocks printing, so there the set is saved as a file that prints itself when opened.
+  $('bBatch').textContent = 'Pobierz zestaw do wydruku';
+  Promise.resolve(window.claude?.use?.('downloads')).then(d => { saver = d || null; }).catch(() => {});
+}
+// Page tags are optional in HTML; leaving them out keeps them from being mistaken for this page's own.
+const fileHtml = body => `<!DOCTYPE html><meta charset="utf-8"><${'title'}>Krzyżówki do wydruku</${'title'}><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet"><style>body{margin:0;background:#fff}${$('sheetCss').textContent}</style>${body}<script>addEventListener('load',()=>document.fonts.ready.then(()=>print()))<\/script>`;
+async function printBatch() {
+  const note = $('batchNote'), list = makeBatch(cfg.batch), n = list.length;
+  if (!n) { note.textContent = why; return; }
+  const made = `${n} ${plural(n, 'krzyżówka', 'krzyżówki', 'krzyżówek')}`;
+  const less = n < cfg.batch ? ' Więcej różnych nie udało się ułożyć – zaznacz więcej liter lub słów.' : '';
+  const html = sheetsHtml(list, cfg.answers);
+  if (framed) {
+    if (!saver) { note.textContent = 'Pobieranie nie jest teraz dostępne. Spróbuj za chwilę albo otwórz aplikację z pliku index.html.'; return; }
+    try {
+      await saver.save({filename: 'krzyzowki-do-wydruku.html', data: fileHtml(html)});
+      note.textContent = `Plik gotowy: ${made}. Otwórz go, a okno drukowania pojawi się samo.${less}`;
+    } catch (e) { note.textContent = e && e.code === 'declined' ? 'Anulowano pobieranie.' : 'Nie udało się pobrać pliku. Spróbuj ponownie za chwilę.'; }
+    return;
+  }
+  $('sheets').innerHTML = html;
+  document.body.classList.add('batch');
+  note.textContent = `Do wydruku: ${made}.${less}`;
+  await Promise.all([document.fonts.ready, ...[...$('sheets').querySelectorAll('img')].map(i => i.decode().catch(() => {}))]);
+  window.print();
+}
+
+/* ---------- admin view ---------- */
+let filter = 'ok', pending = null;
+
+function renderAdmin() {
+  $('letters').innerHTML = ALPHA.map(l => `<button class="lt ${cfg.letters.includes(l) ? 'on' : ''}" data-l="${l}" aria-pressed="${cfg.letters.includes(l)}">${l}</button>`).join('');
+  const opt = (from, to, v) => Array.from({length: to - from + 1}, (_, i) => from + i).map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('');
+  $('sCount').innerHTML = opt(3, 12, cfg.count);
+  $('sMin').innerHTML = opt(2, 8, cfg.min);
+  $('sMax').innerHTML = opt(3, 12, cfg.max);
+  $('sBatch').innerHTML = opt(2, 20, cfg.batch);
+  $('sAns').value = cfg.answers ? '1' : '0';
+  renderWords();
+}
+
+function renderWords() {
+  const n = usable().length, s = $('statLine');
+  const few = cfg.mode !== 'key' && n < cfg.count;
+  s.textContent = `Pasuje ${n} ${plural(n, 'słowo', 'słowa', 'słów')}` + (few ? ` – za mało na ${cfg.count} haseł, zaznacz więcej liter` : '') + (cfg.mode === 'key' ? ' (w krzyżówce z hasłem liczba wierszy = długość hasła)' : '');
+  s.classList.toggle('warn', few);
+  renderKey();
+  const rows = allWords().filter(x => {
+    const ok = fits(x.w) && x.w.length >= cfg.min && x.w.length <= cfg.max;
+    return filter === 'all' || (filter === 'mine' ? x.mine : ok);
+  }).sort((a, b) => a.w.localeCompare(b.w, 'pl'));
+  $('words').innerHTML = rows.map(x => {
+    const ok = fits(x.w) && x.w.length >= cfg.min && x.w.length <= cfg.max, off = cfg.off.includes(x.w);
+    const word = [...x.w].map(ch => cfg.letters.includes(ch) ? esc(ch) : `<u>${esc(ch)}</u>`).join('');
+    return `<button class="wd ${ok ? (off ? 'off' : 'ok') : 'no'}" data-w="${esc(x.w)}" aria-pressed="${ok && !off}" title="${off ? 'Wyłączone' : ok ? 'W użyciu' : 'Zawiera niezaznaczone litery lub ma złą długość'}">${pic(x.p)}<span>${word}</span>${x.mine ? `<span class="x" data-del="${esc(x.w)}" role="button" aria-label="Usuń ${esc(x.w)}">×</span>` : ''}</button>`;
+  }).join('') || '<p>Brak słów w tym widoku.</p>';
+}
+
+function renderKey() {
+  $('mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === cfg.mode));
+  $('keyOpts').hidden = cfg.mode !== 'key';
+  if (cfg.mode !== 'key') return;
+  const own = cfg.keyPick === 'own';
+  $('kPick').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cfg.keyPick));
+  $('kWordL').hidden = !own;
+  if (document.activeElement !== $('kWord')) $('kWord').value = cfg.key;
+  const sugg = suggestions(), list = usable();
+  let info = '';
+  if (!own) info = `<p class="stat${sugg.length ? '' : ' warn'}">${sugg.length ? `Hasło będzie losowane spośród ${sugg.length} ${plural(sugg.length, 'podpowiedzi', 'podpowiedzi', 'podpowiedzi')}.` : 'Brak haseł do wylosowania – zaznacz więcej liter.'}</p>`;
+  else if (!cfg.key) info = '<p class="note">Wpisz hasło albo kliknij jedną z podpowiedzi poniżej.</p>';
+  else {
+    const chips = [...new Set(cfg.key)].map(ch => {
+      if (!cfg.letters.includes(ch)) return `<span class="no">${esc(ch)}: litera nie zaznaczona</span>`;
+      const n = list.filter(x => x.w !== cfg.key && x.w.includes(ch)).length;
+      return `<span class="${n ? '' : 'no'}">${esc(ch)}: ${n} ${plural(n, 'słowo', 'słowa', 'słów')}</span>`;
+    }).join('');
+    const ok = keyOk(cfg.key);
+    info = `<div class="kl">${chips}</div><p class="stat${ok ? '' : ' warn'}">${ok ? `Hasło „${esc(cfg.key)}” da się ułożyć (${cfg.key.length} ${plural(cfg.key.length, 'wiersz', 'wiersze', 'wierszy')}).` : `Hasła „${esc(cfg.key)}” nie da się ułożyć – brakuje różnych słów z zaznaczonymi literami.`}</p>`;
+  }
+  $('kInfo').innerHTML = info;
+  $('kSugg').innerHTML = sugg.map(x => `<button class="wd${own && x.w === cfg.key ? ' ok' : ''}" data-key="${esc(x.w)}">${pic(x.p)}<span>${esc(x.w)}</span></button>`).join('') || '<p>Brak podpowiedzi – zaznacz więcej liter lub włącz więcej słów.</p>';
+}
+
+function setLetters(list) { cfg.letters = ALPHA.filter(l => list.includes(l)); saveCfg(); renderAdmin(); }
+
+function readImg(file) {
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 160 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(img.width * s)); cv.height = Math.max(1, Math.round(img.height * s));
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(img.src); ok(cv.toDataURL('image/png'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(img.src); no(); };
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ---------- routing & gate ---------- */
+let gateAns = 0;
+function route() {
+  document.body.classList.remove('batch');
+  const h = location.hash.slice(1) === 'panel' ? 'panel' : 'krzyzowka';
+  if (h === 'panel' && !adult) { openGate(); return; }
+  $('krzyzowka').hidden = h !== 'krzyzowka';
+  $('panel').hidden = h !== 'panel';
+  $('navPlay').toggleAttribute('aria-current', h === 'krzyzowka');
+  $('navAdmin').toggleAttribute('aria-current', h === 'panel');
+  if (h === 'panel') renderAdmin(); else if (!puz || dirty) newPuzzle(); else renderPlay();
+}
+function openGate() {
+  const a = 6 + (Math.random() * 4 | 0), b = 6 + (Math.random() * 4 | 0);
+  gateAns = a * b;
+  $('gateQ').textContent = `Ile to ${a} × ${b}?`;
+  $('gateA').value = ''; $('gateErr').textContent = '';
+  $('gate').hidden = false; $('gateA').focus();
+}
+
+/* ---------- events ---------- */
+$('bNew').onclick = newPuzzle;
+// Print options don't affect the child's puzzle, so saving them must not replace it.
+const saveQuiet = () => { const d = dirty; saveCfg(); dirty = d; };
+$('sBatch').onchange = e => { cfg.batch = +e.target.value; saveQuiet(); };
+$('sAns').onchange = e => { cfg.answers = e.target.value === '1'; saveQuiet(); };
+$('bBatch').onclick = printBatch;
+$('bWinNew').onclick = newPuzzle;
+$('bCheck').onclick = () => {
+  if (!puz) return;
+  bad = new Set(Object.keys(sol).filter(k => ent[k] && ent[k] !== sol[k])); checked = true; paint(); winCheck();
+};
+$('bHint').onclick = () => {
+  if (!puz) return;
+  const w = sel && wordAt(sel.r, sel.c, sel.d);
+  const k = (w ? cellsOf(w) : []).find(k => ent[k] !== sol[k]) || shuffle(Object.keys(sol)).find(k => ent[k] !== sol[k]);
+  if (!k) return;
+  ent[k] = sol[k]; bad.delete(k); paint(); winCheck();
+};
+$('bShow').onclick = () => { if (!puz) return; ent = {...sol}; bad = new Set(); checked = true; paint(); };
+if (window.self === window.top) { $('bPrint').hidden = false; $('bPrint').onclick = () => { try { window.print(); } catch (e) {} }; }
+
+$('play').addEventListener('click', e => {
+  const cell = e.target.closest('.cell');
+  if (cell) { const [r, c] = cell.dataset.k.split(',').map(Number); select(r, c, true); return; }
+  const key = e.target.closest('.kbd button');
+  if (key) { key.dataset.l === 'DEL' ? back() : type(key.dataset.l); return; }
+  const cl = e.target.closest('.clue');
+  if (cl) {
+    const w = puz.words.find(x => x.n == cl.dataset.n && x.d === cl.dataset.d);
+    const k = cellsOf(w).find(k => !ent[k]) || cellsOf(w)[0], [r, c] = k.split(',').map(Number);
+    sel = {r, c, d: w.d}; paint();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if ($('krzyzowka').hidden || !puz || !$('gate').hidden || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest('input,select,textarea')) return;
+  const arrows = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]};
+  if (arrows[e.key]) { e.preventDefault(); move(...arrows[e.key]); return; }
+  if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); back(); return; }
+  if (e.key === ' ' && sel) { e.preventDefault(); select(sel.r, sel.c, true); return; }
+  if (e.key.length === 1) {
+    const ch = e.key.toLocaleUpperCase('pl');
+    if (cfg.letters.includes(ch)) { e.preventDefault(); type(ch); }
+  }
+});
+
+$('letters').addEventListener('click', e => {
+  const b = e.target.closest('.lt'); if (!b) return;
+  const l = b.dataset.l;
+  setLetters(cfg.letters.includes(l) ? cfg.letters.filter(x => x !== l) : [...cfg.letters, l]);
+});
+document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => setLetters({all: ALPHA, plain: PLAIN, easy: EASY, none: []}[b.dataset.preset]));
+$('sCount').onchange = e => { cfg.count = +e.target.value; saveCfg(); renderWords(); };
+$('sMin').onchange = e => { cfg.min = +e.target.value; if (cfg.max < cfg.min) cfg.max = cfg.min; saveCfg(); renderAdmin(); };
+$('sMax').onchange = e => { cfg.max = +e.target.value; if (cfg.min > cfg.max) cfg.min = cfg.max; saveCfg(); renderAdmin(); };
+$('filter').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f;
+  $('filter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderWords();
+});
+$('words').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del) { const w = del.dataset.del; cfg.custom = cfg.custom.filter(c => c.w !== w); cfg.off = cfg.off.filter(x => x !== w); saveCfg(); renderWords(); return; }
+  const b = e.target.closest('.wd'); if (!b || b.classList.contains('no')) return;
+  const w = b.dataset.w;
+  cfg.off = cfg.off.includes(w) ? cfg.off.filter(x => x !== w) : [...cfg.off, w];
+  saveCfg(); renderWords();
+});
+
+$('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.mode = b.dataset.m; saveCfg(); renderWords(); });
+$('kPick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.keyPick = b.dataset.k; saveCfg(); renderKey(); });
+$('kWord').addEventListener('input', e => {
+  const v = e.target.value.normalize('NFC').toLocaleUpperCase('pl').split('').filter(ch => ALPHA.includes(ch)).join('');
+  e.target.value = v; cfg.key = v; saveCfg(); renderKey();
+});
+$('kSugg').addEventListener('click', e => {
+  const b = e.target.closest('[data-key]'); if (!b) return;
+  cfg.keyPick = 'own'; cfg.key = b.dataset.key; saveCfg(); renderKey();
+  $('kWord').value = cfg.key;
+});
+$('aWord').addEventListener('input', e => { e.target.value = e.target.value.toLocaleUpperCase('pl').replace(/\s+/g, ''); });
+$('aEmoji').addEventListener('input', e => { pending = e.target.value.trim() || null; $('aFile').value = ''; $('aPrev').innerHTML = pending ? pic(pending) : ''; });
+$('aFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { pending = await readImg(f); $('aEmoji').value = ''; $('aPrev').innerHTML = pic(pending); $('aErr').textContent = ''; }
+  catch (err) { $('aErr').textContent = 'Nie udało się wczytać obrazka.'; }
+});
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = $('aWord').value.normalize('NFC').toLocaleUpperCase('pl'), err = $('aErr');
+  if (w.length < 2) { err.textContent = 'Słowo musi mieć co najmniej 2 litery.'; return; }
+  const badCh = [...w].filter(ch => !ALPHA.includes(ch));
+  if (badCh.length) { err.textContent = `Niedozwolone znaki: ${[...new Set(badCh)].join(' ')}`; return; }
+  if (!pending) { err.textContent = 'Wybierz emoji albo obrazek z pliku.'; return; }
+  cfg.custom = [{w, p: pending}, ...cfg.custom.filter(c => c.w !== w)];
+  cfg.off = cfg.off.filter(x => x !== w);
+  saveCfg();
+  const missing = [...new Set([...w].filter(ch => !cfg.letters.includes(ch)))];
+  err.textContent = missing.length ? `Dodano „${w}”. Uwaga: litery ${missing.join(' ')} nie są zaznaczone, więc słowo jeszcze nie trafi do krzyżówki.` : `Dodano „${w}”.`;
+  $('aWord').value = ''; $('aEmoji').value = ''; $('aFile').value = ''; $('aPrev').innerHTML = ''; pending = null;
+  renderWords();
+});
+$('bReset').onclick = () => { cfg = structuredClone(DEF); saveCfg(); renderAdmin(); $('resetNote').textContent = 'Przywrócono ustawienia domyślne (własne słowa zostały usunięte).'; };
+
+$('gateForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (+$('gateA').value.trim() === gateAns) { adult = true; $('gate').hidden = true; route(); }
+  else $('gateErr').textContent = 'To nie jest dobra odpowiedź.';
+});
+$('gateNo').onclick = () => { $('gate').hidden = true; location.hash = 'krzyzowka'; route(); };
+addEventListener('hashchange', route);
+
+/* ---------- start (keeps the puzzle across page updates) ---------- */
+const hot = window.claude?.hot;
+hot?.snapshot(() => ({puz, ent, sel, adult}));
+const start = d => {
+  if (d && d.puz) { puz = d.puz; ent = d.ent || {}; sel = d.sel || null; adult = !!d.adult; index(); }
+  route();
+};
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
