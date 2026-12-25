@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Krzyżówki i działania dla dzieci</title>
-<meta name="claude:search" content="Generator losowych krzyżówek obrazkowych dla dzieci: zamiast opisów hasła są obrazkami, a dziecko wpisuje litery w kratki klawiaturą ekranową lub zwykłą. W panelu rodzica wybiera się litery, z których mogą składać się hasła, liczbę i długość haseł oraz dodaje własne słowa z obrazkami. Można też ułożyć krzyżówkę z hasłem w wyróżnionej kolumnie, wybierając hasło samodzielnie lub z listy podpowiedzi. Można też wydrukować zestaw kilku krzyżówek z kartką rozwiązań. Drugi moduł to generator prostych działań matematycznych: dodawanie, odejmowanie, mnożenie i dzielenie w wybranym zakresie, na ekranie i na arkuszach do wydruku. Kolorowa, słoneczna plansza w stylu dziecięcej łamigłówki.">
+<meta name="claude:search" content="Generator losowych krzyżówek obrazkowych dla dzieci: zamiast opisów hasła są obrazkami, a dziecko wpisuje litery w kratki klawiaturą ekranową lub zwykłą. W panelu rodzica wybiera się litery, z których mogą składać się hasła, liczbę i długość haseł oraz dodaje własne słowa z obrazkami. Można też ułożyć krzyżówkę z hasłem w wyróżnionej kolumnie, wybierając hasło samodzielnie lub z listy podpowiedzi. Można też wydrukować zestaw kilku krzyżówek z kartką rozwiązań. Drugi moduł to generator prostych działań matematycznych: dodawanie, odejmowanie, mnożenie i dzielenie w wybranym zakresie, na ekranie i na arkuszach do wydruku. Trzeci to gra memo, w której łączy się działania z wynikami. Kolorowa, słoneczna plansza w stylu dziecięcej łamigłówki.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -86,6 +86,13 @@ img.pic{width:72px;height:72px;object-fit:contain}
 .task.cur{background:var(--sun)}.task.cur i{border:3px solid #1d2340}
 .task.good{background:#c9f2da}.task.bad{background:#ffc2c4}.task.bad i{color:#c81d25}
 .mtitle{margin:0;color:#fff;font-size:26px;line-height:1.1;text-align:center;background:#1d2340;border-radius:14px;padding:8px 16px}
+.memo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.5vw,12px);width:min(100%,680px);container-type:inline-size}
+.card{aspect-ratio:5/4;min-height:64px;padding:0;border-radius:16px;border:3px solid #1d2340;background:var(--coral);color:#fff;font-weight:800;font-size:clamp(11px,calc((25cqw - 16px) / var(--len) / .52),36px);line-height:1;white-space:nowrap}
+.card.q{background:#fffdf5;color:#1d2340}.card.a{background:#d6e6ff;color:#1d2340}
+.card.sel{background:var(--sun)}
+.card.done{background:#c9f2da;border-color:#1f8a55}
+.card.bad{background:#ffc2c4;color:#8a1016}
+@media(max-width:480px){.card{aspect-ratio:1;border-radius:12px}}
 .pad{display:grid;gap:12px;position:sticky;top:16px;background:var(--card);border-radius:22px;padding:16px}
 .pad .kbd{display:grid;grid-template-columns:repeat(3,1fr);max-width:none}
 .pad .kbd button{min-height:58px;font-size:24px}
@@ -165,7 +172,7 @@ select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:
 <body>
 <header><div class="bar">
   <h1 id="title">Krzyżówki obrazkowe</h1>
-  <nav><a href="#krzyzowka" id="navPlay">Krzyżówka</a><a href="#dzialania" id="navMath">Działania</a><a href="#panel" id="navAdmin">Panel rodzica</a></nav>
+  <nav><a href="#krzyzowka" id="navPlay">Krzyżówka</a><a href="#dzialania" id="navMath">Działania</a><a href="#memo" id="navMemo">Memo</a><a href="#panel" id="navAdmin">Panel rodzica</a></nav>
 </div></header>
 
 <main>
@@ -190,11 +197,16 @@ select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:
   <div class="play" id="mplay"></div>
 </section>
 
+<section class="view" id="memo" hidden>
+  <div class="tools"><button class="btn main" id="gNew">Nowe memo</button></div>
+  <div id="gplay"></div>
+</section>
+
 <section class="view panel" id="panel" hidden>
   <div class="tabs" id="tabs" role="tablist" aria-label="Części panelu rodzica">
     <button role="tab" id="tab-cross" data-t="cross" aria-controls="p-cross">Krzyżówki</button>
     <button role="tab" id="tab-words" data-t="words" aria-controls="p-words">Słowa i obrazki</button>
-    <button role="tab" id="tab-math" data-t="math" aria-controls="p-math">Działania</button>
+    <button role="tab" id="tab-math" data-t="math" aria-controls="p-math">Działania i memo</button>
     <button role="tab" id="tab-general" data-t="general" aria-controls="p-general">Ogólne<span class="dot" id="syncDot" role="img" aria-label="wymaga uwagi" hidden>!</span></button>
   </div>
 
@@ -337,9 +349,24 @@ select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:
   </div>
 
   <div class="box">
-    <h2>Arkusze do wydruku</h2>
+    <h2>Wybrane działania</h2>
     <p class="stat" id="mStat" role="status"></p>
-    <p class="note" id="mEx" style="margin:4px 0 14px"></p>
+    <p class="note" id="mEx"></p>
+  </div>
+
+  <div class="box">
+    <h2>Memo</h2>
+    <p>16 kart: 8 działań i 8 wyników, losowanych według powyższych ustawień.</p>
+    <div class="filter" id="gMode" style="margin:0">
+      <button data-v="0">Karty zakryte</button>
+      <button data-v="1">Karty zawsze odsłonięte</button>
+    </div>
+    <p class="note" id="gNote" role="status"></p>
+  </div>
+
+  <div class="box">
+    <h2>Arkusze do wydruku</h2>
+    <p>Działania na każdy arkusz są losowane osobno według powyższych ustawień.</p>
     <div class="set">
       <label>Liczba arkuszy<select id="mSheets"></select></label>
       <label>Kartka z wynikami<select id="mAns"><option value="1">Dołącz na końcu</option><option value="0">Nie dołączaj</option></select></label>
@@ -366,7 +393,7 @@ select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:
 
   <div class="box">
     <h2>Przywracanie</h2>
-    <p>Ustawienia zapisują się w tej przeglądarce, także bez synchronizacji. Przywrócenie dotyczy krzyżówek i działań.</p>
+    <p>Ustawienia zapisują się w tej przeglądarce, także bez synchronizacji. Przywrócenie dotyczy krzyżówek, działań i memo.</p>
     <button class="btn" id="bReset">Przywróć ustawienia domyślne</button>
     <p class="note" id="resetNote"></p>
   </div>
@@ -425,7 +452,7 @@ const ORTO = {'Ó': /Ó/, 'RZ': /RZ/, 'Ż': /Ż/, 'CH': /CH/, 'H': /(^|[^C])H/};
 const PAIRS = 'ÓUŻRZCH';
 const PLAIN = ALPHA.filter(l => !'ĄĆĘŁŃÓŚŹŻQVX'.includes(l));
 const EASY = 'AOIEUYMTLKPSDBR'.split('');
-const DEF = {letters: ALPHA.filter(l => !'QVX'.includes(l)), off: [], custom: [], count: 6, min: 3, max: 7, mode: 'free', keyPick: 'random', key: '', batch: 5, answers: true, level: 'kids', orto: Object.keys(ORTO), oMin: 3, oMax: 12,
+const DEF = {letters: ALPHA.filter(l => !'QVX'.includes(l)), off: [], custom: [], count: 6, min: 3, max: 7, mode: 'free', keyPick: 'random', key: '', batch: 5, answers: true, level: 'kids', orto: Object.keys(ORTO), oMin: 3, oMax: 12, memoOpen: false,
   math: {ops: ['add'], max: 20, count: 12, lo: 1, hi: 20, nums: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], both: true, sheets: 1, answers: true}};
 const KEY = 'krzyzowki-obrazkowe-v1';
 const $ = id => document.getElementById(id);
@@ -567,7 +594,7 @@ function buildKey(word) {
 /* ---------- state ---------- */
 let why = '';
 let puz = null, ent = {}, sel = null, bad = new Set(), checked = false, sol = {}, nums = {}, adult = false;
-let view = null, tab = 'cross', mz = null, mdirty = false;
+let view = null, tab = 'cross', mz = null, mdirty = false, memo = null;
 
 function mapOf(p) {
   const sol = {}, nums = {};
@@ -838,9 +865,10 @@ function newMath() {
   mz = tasks && {title: mathTitle(), tasks, ent: tasks.map(() => ''), mark: tasks.map(() => ''), sel: 0};
   renderMath();
 }
+const NO_TASKS = '<div class="msg"><p class="stat warn">Nie udało się ułożyć działań</p><p>Zmień zakres lub liczby w panelu rodzica.</p><a class="btn main" href="#panel" style="display:inline-flex;align-items:center;text-decoration:none">Otwórz panel rodzica</a></div>';
 function renderMath() {
   if (!mz) {
-    $('mplay').innerHTML = '<div class="msg"><p class="stat warn">Nie udało się ułożyć działań</p><p>Zmień zakres lub liczby w panelu rodzica.</p><a class="btn main" href="#panel" style="display:inline-flex;align-items:center;text-decoration:none">Otwórz panel rodzica</a></div>';
+    $('mplay').innerHTML = NO_TASKS;
     return;
   }
   const key = (k, t, c = '', l = '') => `<button data-n="${k}" class="${c}"${l ? ` aria-label="${l}"` : ''}>${t}</button>`;
@@ -882,6 +910,56 @@ function mKey(k) {
   paintMath(); mWin();
 }
 
+/* ---------- memo ---------- */
+// 8 tasks, with different results as long as the settings allow it.
+function memoTasks() {
+  const all = makeTasks(400); if (!all) return null;
+  const seen = new Set(), first = [], rest = [];
+  for (const t of all) { const v = answer(t); (seen.has(v) ? rest : first).push(t); seen.add(v); }
+  return [...first, ...rest].slice(0, 8);
+}
+let memoTimer = 0;
+function newMemo() {
+  $('win').hidden = true;
+  const tasks = memoTasks();
+  // v: the result (both cards of a pair share it), q: whether the card shows the task
+  memo = tasks && {cards: shuffle(tasks.flatMap(t => [{v: answer(t), q: true, text: taskText(t).slice(0, -2)}, {v: answer(t), q: false, text: String(answer(t))}])), done: [], up: [], moves: 0};
+  renderMemo();
+}
+function renderMemo() {
+  clearTimeout(memoTimer);
+  if (!memo) { $('gplay').innerHTML = NO_TASKS; return; }
+  if (memo.up.length > 1) memo.up = [];
+  $('gplay').innerHTML = `<div class="board"><h2 class="mtitle" id="gScore" role="status"></h2><div class="memo" style="--len:${Math.max(3, ...memo.cards.map(c => c.text.length))}">${memo.cards.map((_, i) => `<button data-i="${i}"></button>`).join('')}</div></div>`;
+  paintMemo();
+}
+function paintMemo() {
+  const {cards, done, up, moves} = memo;
+  document.querySelectorAll('.memo button').forEach((e, i) => {
+    const c = cards[i], ok = done.includes(i), sel = up.includes(i), bad = sel && up.length > 1, shown = cfg.memoOpen || ok || sel;
+    e.className = 'card' + (shown ? c.q ? ' q' : ' a' : '') + (ok ? ' done' : bad ? ' bad' : sel ? ' sel' : '');
+    e.textContent = shown ? c.text : '?';
+    e.setAttribute('aria-label', `Karta ${i + 1}: ${shown ? c.text : 'zakryta'}${ok ? ', para znaleziona' : bad ? ', to nie para' : sel ? ', wybrana' : ''}`);
+  });
+  $('gScore').textContent = `Pary: ${done.length / 2} z 8 · Ruchy: ${moves}`;
+}
+function memoClick(i) {
+  if (memo.done.includes(i)) return;
+  clearTimeout(memoTimer);
+  if (memo.up.length > 1) memo.up = []; // the next click hides a wrong pair at once
+  const {cards, up} = memo, j = up[0];
+  if (j === undefined) up.push(i);
+  else if (j === i) { if (cfg.memoOpen) memo.up = []; }
+  else if (cfg.memoOpen && cards[i].q === cards[j].q) memo.up = [i]; // with open cards this is a change of mind
+  else {
+    memo.moves++;
+    if (cards[i].q !== cards[j].q && cards[i].v === cards[j].v) { memo.done.push(j, i); memo.up = []; }
+    else { up.push(i); memoTimer = setTimeout(() => { memo.up = []; paintMemo(); }, cfg.memoOpen ? 900 : 1800); }
+  }
+  paintMemo();
+  if (memo.done.length === cards.length) { $('winTxt').textContent = `Wszystkie pary znalezione. Liczba ruchów: ${memo.moves}.`; openWin('Następne memo'); }
+}
+
 /* ---------- arithmetic: sheets ---------- */
 function mathSheets(list, answers) {
   const pages = list.map(({title, tasks}, i) => {
@@ -903,6 +981,7 @@ function renderMathAdmin() {
   const m = cfg.math, has = (...o) => o.some(x => m.ops.includes(x));
   $('mPresets').innerHTML = PRESETS.map(([t], i) => `<button class="btn" data-p="${i}">${t}</button>`).join('');
   $('mOps').innerHTML = Object.entries(OPS).map(([k, [sym, name]]) => `<button data-op="${k}" aria-pressed="${m.ops.includes(k)}">${sym}&nbsp; ${cap(name)}</button>`).join('');
+  renderMemoAdmin();
   for (const [id, k] of MNUM) $(id).value = m[k];
   $('mRangeBox').hidden = !has('add', 'sub');
   $('mNumsBox').hidden = !has('mul', 'div');
@@ -916,8 +995,13 @@ function renderMathAdmin() {
     : none.length ? `W tym zakresie nie da się ułożyć: ${none.join(', ')}.` : mathTitle();
   $('mEx').textContent = total ? `Można ułożyć ${total.toLocaleString('pl')} ${plural(total, 'działanie', 'różne działania', 'różnych działań')}${total < m.count ? ` – mniej niż ${m.count}, więc będą się powtarzać` : ''}. Na przykład: ${makeTasks(Math.min(4, total)).map(t => taskText(t).slice(0, -2)).join(',  ')}.` : '';
 }
+function renderMemoAdmin() {
+  $('gMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === cfg.memoOpen));
+  const t = memoTasks(), n = new Set((t || []).map(answer)).size;
+  $('gNote').textContent = !t ? 'Z tych ustawień nie da się ułożyć memo.' : n < 8 ? `Te ustawienia dają tylko ${n} ${plural(n, 'różny wynik', 'różne wyniki', 'różnych wyników')}, więc niektóre karty się powtórzą. Gra uzna każde poprawne połączenie.` : '';
+}
 const MNUM = [['mMax', 'max'], ['mCount', 'count'], ['mLo', 'lo'], ['mHi', 'hi']];
-function setMath(o) { Object.assign(cfg.math, o); saveQuiet(); mdirty = true; $('mNote').textContent = ''; renderMathAdmin(); }
+function setMath(o) { Object.assign(cfg.math, o); saveQuiet(); mdirty = true; memo = null; $('mNote').textContent = ''; renderMathAdmin(); }
 
 /* ---------- parent's tabs ---------- */
 function showTab(t) {
@@ -1046,7 +1130,7 @@ function renderSync() {
 // Whole-page redirect: unlike a popup it isn't blocked, so it can also renew access without a click.
 function goGoogle(silent) {
   const state = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
-  if (!write(sessionStorage, TRIP_KEY, {state, silent, snap: {puz, ent, sel, adult, dirty, mz, mdirty, tab}})) { say('Przeglądarka blokuje zapis danych, więc synchronizacja nie zadziała.', true); return; }
+  if (!write(sessionStorage, TRIP_KEY, {state, silent, snap: {puz, ent, sel, adult, dirty, mz, mdirty, memo, tab}})) { say('Przeglądarka blokuje zapis danych, więc synchronizacja nie zadziała.', true); return; }
   const q = new URLSearchParams({client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/index\.html$/, ''), response_type: 'token', scope: SCOPE, state});
   if (sync.on && sync.email) q.set('login_hint', sync.email);
   if (silent) q.set('prompt', 'none'); else if (!sync.on) q.set('prompt', 'select_account');
@@ -1087,7 +1171,7 @@ function applyRemote(doc) {
   const next = fill(doc.cfg);
   // If it doesn't fit, keep the old settings; otherwise a later edit would overwrite Drive with stale data.
   if (!write(localStorage, KEY, next)) throw Error('quota');
-  cfg = next; dirty = mdirty = true;
+  cfg = next; dirty = mdirty = true; memo = null;
   setSync({base: doc.savedAt, changed: false});
   if (!$('panel').hidden) renderAdmin();
 }
@@ -1156,14 +1240,14 @@ $('bSyncOff').onclick = () => {
 backFromGoogle();
 
 /* ---------- routing & gate ---------- */
-const VIEWS = {krzyzowka: ['Krzyżówki obrazkowe', 'navPlay'], dzialania: ['Działania matematyczne', 'navMath'], panel: ['Panel rodzica', 'navAdmin']};
+const VIEWS = {krzyzowka: ['Krzyżówki obrazkowe', 'navPlay'], dzialania: ['Działania matematyczne', 'navMath'], memo: ['Memo z działaniami', 'navMemo'], panel: ['Panel rodzica', 'navAdmin']};
 let gateAns = 0;
 function route() {
   document.body.classList.remove('batch');
   const want = location.hash.slice(1), h = VIEWS[want] ? want : 'krzyzowka';
   if (h === 'panel' && !adult) { openGate(); return; }
   // The panel opens on the settings of the module the parent came from.
-  if (h === 'panel' && view === 'dzialania') tab = 'math';
+  if (h === 'panel' && (view === 'dzialania' || view === 'memo')) tab = 'math';
   if (h === 'panel' && view === 'krzyzowka' && tab === 'math') tab = 'cross';
   view = h;
   $('title').textContent = VIEWS[h][0];
@@ -1171,6 +1255,7 @@ function route() {
   $('win').hidden = true;
   if (h === 'panel') { showTab(tab); renderAdmin(); renderSync(); autoSync(); }
   else if (h === 'dzialania') { if (!mz || mdirty) newMath(); else renderMath(); }
+  else if (h === 'memo') { if (memo) renderMemo(); else newMemo(); }
   else if (!puz || dirty) newPuzzle(); else renderPlay();
 }
 function openGate() {
@@ -1188,7 +1273,7 @@ const saveQuiet = () => { const d = dirty; saveCfg(); dirty = d; };
 $('sBatch').onchange = e => { cfg.batch = +e.target.value; saveQuiet(); };
 $('sAns').onchange = e => { cfg.answers = e.target.value === '1'; saveQuiet(); };
 $('bBatch').onclick = printBatch;
-$('bWinNew').onclick = () => view === 'dzialania' ? newMath() : newPuzzle();
+$('bWinNew').onclick = () => ({dzialania: newMath, memo: newMemo}[view] || newPuzzle)();
 $('bCheck').onclick = () => {
   if (!puz) return;
   bad = new Set(Object.keys(sol).filter(k => ent[k] && ent[k] !== sol[k])); checked = true; paint(); winCheck();
@@ -1249,6 +1334,10 @@ document.addEventListener('keydown', e => {
   else return;
   e.preventDefault();
 });
+
+$('gNew').onclick = newMemo;
+$('gplay').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) memoClick(+b.dataset.i); });
+$('gMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cfg.memoOpen = b.dataset.v === '1'; saveQuiet(); renderMemoAdmin(); } });
 
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); });
 $('tabs').addEventListener('keydown', e => {
@@ -1345,7 +1434,7 @@ $('addForm').addEventListener('submit', e => {
 });
 $('bReset').onclick = () => {
   if (sync.on && !confirm('Synchronizacja jest włączona, więc ustawienia i własne obrazki znikną też z Dysku i z innych połączonych urządzeń. Kontynuować?')) return;
-  cfg = structuredClone(DEF); saveCfg(); mdirty = true; renderAdmin(); $('resetNote').textContent = 'Przywrócono ustawienia domyślne (własne słowa zostały usunięte).';
+  cfg = structuredClone(DEF); saveCfg(); mdirty = true; memo = null; renderAdmin(); $('resetNote').textContent = 'Przywrócono ustawienia domyślne (własne słowa zostały usunięte).';
 };
 
 $('gateForm').addEventListener('submit', e => {
@@ -1358,9 +1447,9 @@ addEventListener('hashchange', route);
 
 /* ---------- start (keeps the puzzle across page updates) ---------- */
 const hot = window.claude?.hot;
-hot?.snapshot(() => ({puz, ent, sel, adult, mz, mdirty, tab}));
+hot?.snapshot(() => ({puz, ent, sel, adult, mz, mdirty, memo, tab}));
 const start = d => {
-  if (d) { adult = !!d.adult; dirty = !!d.dirty; mz = d.mz || null; mdirty = !!d.mdirty; tab = d.tab || tab; }
+  if (d) { adult = !!d.adult; dirty = !!d.dirty; mz = d.mz || null; mdirty = !!d.mdirty; memo = d.memo || null; tab = d.tab || tab; }
   if (d && d.puz) { puz = d.puz; ent = d.ent || {}; sel = d.sel || null; index(); }
   route();
 };
