@@ -93,6 +93,34 @@ img.pic{width:72px;height:72px;object-fit:contain}
 .card.done{background:#c9f2da;border-color:#1f8a55}
 .card.bad{background:#ffc2c4;color:#8a1016}
 @media(max-width:480px){.card{aspect-ratio:1;border-radius:12px}}
+.story{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.story{grid-template-columns:minmax(0,1fr)}}
+.page{background:var(--card);border-radius:24px;padding:clamp(16px,4vw,36px);font-size:19px;line-height:1.6}
+.page h2{margin:12px 0;font-size:clamp(26px,4vw,34px);line-height:1.1;outline:0}
+.page>p,.past p{margin:0 0 .7em;max-width:65ch}
+.page .case{margin:0 0 10px;font-weight:700;color:var(--mut)}
+.page>.btn{margin-top:10px}
+.steps{display:flex;gap:4px}
+.steps span{flex:0 1 34px;height:30px;display:grid;place-items:center;border-radius:9px;background:var(--soft);font-weight:700;font-size:15px;line-height:1}
+.steps .ok{background:var(--ok);color:#1d2340}.steps .now{background:#1d2340;color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+.notes{background:var(--soft);border-radius:24px;padding:20px}
+.notes h3{margin:0;font-size:24px;line-height:1.1}.notes h4,.past h4{margin:14px 0 4px;font-size:18px}
+.notes p{margin:4px 0 8px}.notes ul{margin:0;padding:0;list-style:none;font-weight:700}
+.who{display:grid;gap:8px}
+.sus{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-align:left;padding:8px 12px;border-radius:14px;border:2px solid var(--mut);background:var(--card);line-height:1.25;font-size:16px}
+.sus .pic{font-size:34px}.sus small{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font-size:15px}
+.sus.off{opacity:.55;text-decoration:line-through}
+.past{grid-column:1/-1;background:var(--card);border-radius:24px;padding:16px 20px}
+.past summary{cursor:pointer;font-weight:700}
+.count{margin:0 0 6px;font-weight:700;color:var(--mut)}
+.one{display:grid;justify-items:center;gap:14px;text-align:center}.one .stat{min-height:1.5em}
+.one>.pic{font-size:110px}.one>img.pic{width:130px;height:130px}
+.task.big{font-size:36px;padding:14px 20px}.task.big i{min-width:96px;height:58px}
+.nums{display:grid;grid-template-columns:repeat(3,72px)}.nums .go{background:var(--ok)}
+.gap{margin:0;font-size:clamp(28px,7vw,46px);font-weight:800;letter-spacing:.06em;line-height:1.2}
+.gap b{display:inline-block;min-width:1.3em;padding:0 .15em;border-radius:10px;border:3px dashed var(--coral);text-align:center}.gap b.ok{border:3px solid var(--ok)}
+.pick .btn{min-width:96px;min-height:60px;font-size:26px;font-weight:800}
+.info{padding-left:20px;margin:8px 0}
 .pad{display:grid;gap:12px;position:sticky;top:16px;background:var(--card);border-radius:22px;padding:16px}
 .pad .kbd{display:grid;grid-template-columns:repeat(3,1fr);max-width:none}
 .pad .kbd button{min-height:58px;font-size:24px}
@@ -172,7 +200,7 @@ select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:
 <body>
 <header><div class="bar">
   <h1 id="title">Krzyżówki obrazkowe</h1>
-  <nav><a href="#krzyzowka" id="navPlay">Krzyżówka</a><a href="#dzialania" id="navMath">Działania</a><a href="#memo" id="navMemo">Memo</a><a href="#panel" id="navAdmin">Panel rodzica</a></nav>
+  <nav><a href="#krzyzowka" id="navPlay">Krzyżówka</a><a href="#dzialania" id="navMath">Działania</a><a href="#memo" id="navMemo">Memo</a><a href="#opowiesc" id="navStory">Opowieść</a><a href="#panel" id="navAdmin">Panel rodzica</a></nav>
 </div></header>
 
 <main>
@@ -202,11 +230,17 @@ select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:
   <div id="gplay"></div>
 </section>
 
+<section class="view" id="opowiesc" hidden>
+  <div class="tools"><button class="btn" id="sNew">Nowa sprawa</button></div>
+  <div id="splay"></div>
+</section>
+
 <section class="view panel" id="panel" hidden>
   <div class="tabs" id="tabs" role="tablist" aria-label="Części panelu rodzica">
     <button role="tab" id="tab-cross" data-t="cross" aria-controls="p-cross">Krzyżówki</button>
     <button role="tab" id="tab-words" data-t="words" aria-controls="p-words">Słowa i obrazki</button>
     <button role="tab" id="tab-math" data-t="math" aria-controls="p-math">Działania i memo</button>
+    <button role="tab" id="tab-story" data-t="story" aria-controls="p-story">Opowieść</button>
     <button role="tab" id="tab-general" data-t="general" aria-controls="p-general">Ogólne<span class="dot" id="syncDot" role="img" aria-label="wymaga uwagi" hidden>!</span></button>
   </div>
 
@@ -376,6 +410,20 @@ select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:
   </div>
   </div>
 
+  <div class="tab" id="p-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+  <div class="box">
+    <h2>Opowieść detektywistyczna</h2>
+    <p>Historia dla starszaków w 10 etapach. Każdy etap kończy się zagadką, a do jej rozwiązania trzeba zrobić kilka zadań. Zdobyte wskazówki pozwalają na końcu wykryć sprawcę.</p>
+    <h3>Rodzaje zadań</h3>
+    <p class="note">Można zaznaczyć kilka – zadania zostaną wymieszane.</p>
+    <div class="filter" id="oKinds"></div>
+    <div class="set"><label>Liczba zadań w etapie<select id="oCount"></select></label></div>
+    <p class="stat" id="oStat" role="status"></p>
+    <ul class="info" id="oInfo"></ul>
+    <p class="note">Zmiana ustawień nie przerywa rozpoczętej opowieści – wylosują się tylko nowe zadania w miejsce nierozwiązanych. Postęp zapisuje się na tym urządzeniu.</p>
+  </div>
+  </div>
+
   <div class="tab" id="p-general" role="tabpanel" aria-labelledby="tab-general" hidden>
   <div class="box" id="syncBox" hidden>
     <h2>Synchronizacja (opcjonalna)</h2>
@@ -393,7 +441,7 @@ select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:
 
   <div class="box">
     <h2>Przywracanie</h2>
-    <p>Ustawienia zapisują się w tej przeglądarce, także bez synchronizacji. Przywrócenie dotyczy krzyżówek, działań i memo.</p>
+    <p>Ustawienia zapisują się w tej przeglądarce, także bez synchronizacji. Przywrócenie dotyczy wszystkich zakładek. Rozpoczęta opowieść zostaje.</p>
     <button class="btn" id="bReset">Przywróć ustawienia domyślne</button>
     <p class="note" id="resetNote"></p>
   </div>
@@ -452,7 +500,7 @@ const ORTO = {'Ó': /Ó/, 'RZ': /RZ/, 'Ż': /Ż/, 'CH': /CH/, 'H': /(^|[^C])H/};
 const PAIRS = 'ÓUŻRZCH';
 const PLAIN = ALPHA.filter(l => !'ĄĆĘŁŃÓŚŹŻQVX'.includes(l));
 const EASY = 'AOIEUYMTLKPSDBR'.split('');
-const DEF = {letters: ALPHA.filter(l => !'QVX'.includes(l)), off: [], custom: [], count: 6, min: 3, max: 7, mode: 'free', keyPick: 'random', key: '', batch: 5, answers: true, level: 'kids', orto: Object.keys(ORTO), oMin: 3, oMax: 12, memoOpen: false,
+const DEF = {letters: ALPHA.filter(l => !'QVX'.includes(l)), off: [], custom: [], count: 6, min: 3, max: 7, mode: 'free', keyPick: 'random', key: '', batch: 5, answers: true, level: 'kids', orto: Object.keys(ORTO), oMin: 3, oMax: 12, memoOpen: false, story: {kinds: ['memo', 'math', 'orto'], count: 4},
   math: {ops: ['add'], max: 20, count: 12, lo: 1, hi: 20, nums: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], both: true, sheets: 1, answers: true}};
 const KEY = 'krzyzowki-obrazkowe-v1';
 const $ = id => document.getElementById(id);
@@ -462,7 +510,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.r
 const pic = p => /^data:image\//.test(p) ? `<img class="pic" src="${esc(p)}" alt="">` : `<span class="pic">${esc(p)}</span>`;
 const plural = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
 
-const fill = c => ({...structuredClone(DEF), ...c, math: {...structuredClone(DEF.math), ...c.math}});
+const fill = c => ({...structuredClone(DEF), ...c, math: {...structuredClone(DEF.math), ...c.math}, story: {...structuredClone(DEF.story), ...c.story}});
 let cfg = loadCfg();
 function loadCfg() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.letters)) return fill(s); } catch (e) {}
@@ -594,7 +642,7 @@ function buildKey(word) {
 /* ---------- state ---------- */
 let why = '';
 let puz = null, ent = {}, sel = null, bad = new Set(), checked = false, sol = {}, nums = {}, adult = false;
-let view = null, tab = 'cross', mz = null, mdirty = false, memo = null;
+let view = null, tab = 'cross', mz = null, mdirty = false, memo = null, story = null;
 
 function mapOf(p) {
   const sol = {}, nums = {};
@@ -918,46 +966,342 @@ function memoTasks() {
   for (const t of all) { const v = answer(t); (seen.has(v) ? rest : first).push(t); seen.add(v); }
   return [...first, ...rest].slice(0, 8);
 }
-let memoTimer = 0;
-function newMemo() {
-  $('win').hidden = true;
+let memoTimer = 0, mb = null; // mb: the board on screen {m, el, save, win}, as the story has its own memo
+function dealMemo() {
   const tasks = memoTasks();
   // v: the result (both cards of a pair share it), q: whether the card shows the task
-  memo = tasks && {cards: shuffle(tasks.flatMap(t => [{v: answer(t), q: true, text: taskText(t).slice(0, -2)}, {v: answer(t), q: false, text: String(answer(t))}])), done: [], up: [], moves: 0};
-  renderMemo();
+  return tasks && {cards: shuffle(tasks.flatMap(t => [{v: answer(t), q: true, text: taskText(t).slice(0, -2)}, {v: answer(t), q: false, text: String(answer(t))}])), done: [], up: [], moves: 0};
 }
+function newMemo() { $('win').hidden = true; memo = dealMemo(); renderMemo(); }
 function renderMemo() {
+  if (!memo) { clearTimeout(memoTimer); $('gplay').innerHTML = NO_TASKS; return; }
+  showMemo(memo, $('gplay'), () => {}, () => { $('winTxt').textContent = `Wszystkie pary znalezione. Liczba ruchów: ${memo.moves}.`; openWin('Następne memo'); });
+}
+function showMemo(m, el, save, win) {
   clearTimeout(memoTimer);
-  if (!memo) { $('gplay').innerHTML = NO_TASKS; return; }
-  if (memo.up.length > 1) memo.up = [];
-  $('gplay').innerHTML = `<div class="board"><h2 class="mtitle" id="gScore" role="status"></h2><div class="memo" style="--len:${Math.max(3, ...memo.cards.map(c => c.text.length))}">${memo.cards.map((_, i) => `<button data-i="${i}"></button>`).join('')}</div></div>`;
+  mb = {m, el, save, win};
+  if (m.up.length > 1) m.up = [];
+  el.innerHTML = `<div class="board"><h2 class="mtitle" role="status"></h2><div class="memo" style="--len:${Math.max(3, ...m.cards.map(c => c.text.length))}">${m.cards.map((_, i) => `<button data-i="${i}"></button>`).join('')}</div></div>`;
   paintMemo();
 }
 function paintMemo() {
-  const {cards, done, up, moves} = memo;
-  document.querySelectorAll('.memo button').forEach((e, i) => {
+  const {cards, done, up, moves} = mb.m;
+  mb.el.querySelectorAll('.memo button').forEach((e, i) => {
     const c = cards[i], ok = done.includes(i), sel = up.includes(i), bad = sel && up.length > 1, shown = cfg.memoOpen || ok || sel;
     e.className = 'card' + (shown ? c.q ? ' q' : ' a' : '') + (ok ? ' done' : bad ? ' bad' : sel ? ' sel' : '');
     e.textContent = shown ? c.text : '?';
     e.setAttribute('aria-label', `Karta ${i + 1}: ${shown ? c.text : 'zakryta'}${ok ? ', para znaleziona' : bad ? ', to nie para' : sel ? ', wybrana' : ''}`);
   });
-  $('gScore').textContent = `Pary: ${done.length / 2} z 8 · Ruchy: ${moves}`;
+  mb.el.querySelector('.mtitle').textContent = `Pary: ${done.length / 2} z 8 · Ruchy: ${moves}`;
 }
 function memoClick(i) {
-  if (memo.done.includes(i)) return;
+  const m = mb.m;
+  if (m.done.includes(i)) return;
   clearTimeout(memoTimer);
-  if (memo.up.length > 1) memo.up = []; // the next click hides a wrong pair at once
-  const {cards, up} = memo, j = up[0];
+  if (m.up.length > 1) m.up = []; // the next click hides a wrong pair at once
+  const {cards, up} = m, j = up[0];
   if (j === undefined) up.push(i);
-  else if (j === i) { if (cfg.memoOpen) memo.up = []; }
-  else if (cfg.memoOpen && cards[i].q === cards[j].q) memo.up = [i]; // with open cards this is a change of mind
+  else if (j === i) { if (cfg.memoOpen) m.up = []; }
+  else if (cfg.memoOpen && cards[i].q === cards[j].q) m.up = [i]; // with open cards this is a change of mind
   else {
-    memo.moves++;
-    if (cards[i].q !== cards[j].q && cards[i].v === cards[j].v) { memo.done.push(j, i); memo.up = []; }
-    else { up.push(i); memoTimer = setTimeout(() => { memo.up = []; paintMemo(); }, cfg.memoOpen ? 900 : 1800); }
+    m.moves++;
+    if (cards[i].q !== cards[j].q && cards[i].v === cards[j].v) { m.done.push(j, i); m.up = []; }
+    else { up.push(i); memoTimer = setTimeout(() => { m.up = []; paintMemo(); }, cfg.memoOpen ? 900 : 1800); }
   }
-  paintMemo();
-  if (memo.done.length === cards.length) { $('winTxt').textContent = `Wszystkie pary znalezione. Liczba ruchów: ${memo.moves}.`; openWin('Następne memo'); }
+  paintMemo(); mb.save();
+  if (m.done.length === cards.length) mb.win();
+}
+
+/* ---------- detective story: ready-made fragments ---------- */
+// {A} girl, {B} boy, {D} dog; {w} {do} {gen} the place; {it} {itB} {itD} the missing thing (always feminine);
+// {C} the culprit, [m|f] a word that depends on the culprit; {clue} and {hint} are longer fragments.
+const TEAMS = [['Lena', 'Kuba'], ['Zosia', 'Antek'], ['Maja', 'Olek'], ['Hania', 'Filip']];
+const DOGS = ['Szyfr', 'Pirat', 'Bigos', 'Watson'];
+const CASES = [
+  {title: 'Tajemnica Srebrnej Sowy', icon: '🦉', it: 'Srebrna Sowa', itB: 'Srebrną Sowę', itD: 'Srebrnej Sowy', w: 'w muzeum', do: 'do muzeum', gen: 'muzeum',
+    spot: 'w Sali Rycerskiej', store: 'magazyn starych ram', under: 'do muzealnych podziemi',
+    intro: 'Deszcz bębnił o szyby starego muzeum, kiedy {A} i {B} wbiegli do holu. Za nimi, zostawiając mokre ślady łap, wpadł {D}.\n– Nareszcie jesteście! – Dyrektorka była blada jak kreda. – W nocy ktoś ukradł Srebrną Sowę. Jutro wielkie otwarcie wystawy, a gablota w Sali Rycerskiej jest pusta!\n{B} przykucnął przy gablocie. Szkło było całe, a obok mrugała czerwona lampka elektronicznego zamka.\n– Taki zamek zapisuje, kto był w budynku – zauważyła {A}. – Trzeba go tylko odblokować. Bierz notes, przyda się nam trzecia para oczu!',
+    who: [['pan Klemens', 'nocny stróż', '🔦'], ['pani Iwona', 'przewodniczka', '🧭', 1], ['pan Cezary', 'konserwator obrazów', '🎨'], ['pani Balbina', 'bileterka', '🎟️', 1], ['pan Hugo', 'fotograf', '📷'], ['pani Sonia', 'kustoszka', '🗝️', 1]]},
+  {title: 'Zniknięcie Złotej Maski', icon: '🎭', it: 'Złota Maska', itB: 'Złotą Maskę', itD: 'Złotej Maski', w: 'w teatrze', do: 'do teatru', gen: 'teatru',
+    spot: 'w głównej garderobie', store: 'rekwizytornia', under: 'do zapadni pod sceną',
+    intro: 'Do premiery zostały dwa dni, a na scenie zamiast prób panował chaos. {A} i {B} przecisnęli się między dekoracjami. {D} kichnął, bo wszędzie unosił się puder.\n– Złota Maska zniknęła! – Reżyserka załamała ręce. – Wczoraj wieczorem leżała w głównej garderobie. Bez niej nie ma przedstawienia, a drugiej takiej nie ma na całym świecie!\n{A} obejrzała pustą szkatułkę. Potem spojrzała na ekran przy drzwiach dla aktorów.\n– Ten czytnik wie, kto został tu na noc – powiedziała. – Ale jest zablokowany.\n– Damy radę – odparł {B} i rzucił ci notes. – Zapisuj wszystko!',
+    who: [['pan Gustaw', 'aktor', '👑'], ['pani Flora', 'krawcowa', '🧵', 1], ['pan Edmund', 'oświetleniowiec', '💡'], ['pani Regina', 'śpiewaczka', '🎤', 1], ['pan Tymon', 'sufler', '📜'], ['pani Lidia', 'charakteryzatorka', '💄', 1]]},
+  {title: 'Sekret Bursztynowej Gwiazdy', icon: '⭐', it: 'Bursztynowa Gwiazda', itB: 'Bursztynową Gwiazdę', itD: 'Bursztynowej Gwiazdy', w: 'w latarni', do: 'do latarni', gen: 'latarni',
+    spot: 'w sali map', store: 'składzik na sieci', under: 'do piwnicy pod latarnią',
+    intro: 'Sztorm szalał całą noc. Rano, gdy fale wreszcie ucichły, {A} i {B} wspięli się po kręconych schodach latarni morskiej. {D} dotarł na górę pierwszy.\n– Stało się coś strasznego – powitała ich latarniczka. – Bursztynowa Gwiazda zniknęła z sali map! Od stu lat przynosiła szczęście żeglarzom.\n– Kto tu był w nocy? – zapytał {B}.\n– Kilka osób schroniło się u mnie przed burzą. Wpisały się do elektronicznej księgi gości, ale po awarii prądu nie chce się otworzyć.\n{A} podała ci notes i ołówek.\n– No to mamy pierwsze zadanie. Pomożesz?',
+    who: [['pan Bruno', 'rybak', '🎣'], ['pani Marlena', 'malarka', '🖌️', 1], ['pan Wiktor', 'kapitan statku', '⚓'], ['pani Olga', 'badaczka ptaków', '🔭', 1], ['pan Feliks', 'kucharz', '🍲'], ['pani Nina', 'listonoszka', '✉️', 1]]}
+];
+// Every trait has two values: [icon, label in the notebook, conclusion, how it was found].
+const TRAITS = {
+  shoes: [['👢', 'nosi kalosze', 'Sprawca nosi kalosze.', 'Na podłodze widniał błotnisty odcisk. Podeszwa była gruba, z szerokimi rowkami.\n– Kalosze! – orzekła {A}, przykładając linijkę. – Osoba, której szukamy, nosi kalosze.'],
+    ['👟', 'nosi trampki', 'Sprawca nosi trampki.', 'W kurzu na podłodze odbił się ślad podeszwy w drobne gwiazdki.\n– Znam ten wzór – ucieszył się {B}. – Takie podeszwy mają trampki. Sprawca nosi trampki!']],
+  hand: [['🫲', 'pisze lewą ręką', 'Sprawca pisze lewą ręką.', 'Na podłodze leżała zgubiona kartka z planem budynku. Każde słowo było rozmazane od lewej do prawej.\n– Tak rozmazuje atrament ktoś, kto pisze lewą ręką – wyjaśniła {A}. – Dłoń przesuwa się po świeżych literach.'],
+    ['🫱', 'pisze prawą ręką', 'Sprawca pisze prawą ręką.', 'Na podłodze leżała zgubiona rękawiczka, cała w plamach z atramentu. {B} przymierzył ją ostrożnie.\n– Jest na prawą dłoń, a atrament ma na palcach, którymi trzyma się pióro – stwierdził. – Sprawca pisze prawą ręką.']],
+  sweet: [['🍃', 'lubi miętówki', 'Sprawca lubi miętówki.', '{D} zaczął węszyć i wyciągnął z kąta zielony papierek. Pachniał miętą.\n– Świeży, jeszcze się klei – zauważył {B}. – Nasz sprawca lubi miętówki.'],
+    ['🍬', 'lubi krówki', 'Sprawca lubi krówki.', '{D} oblizał się i trącił nosem żółty papierek w brązowe łatki.\n– Po krówce! – zaśmiała się {A}. – I to nie jeden, tu leży ich pięć. Sprawca lubi krówki.']],
+  scarf: [['🟢', 'ma zielony szalik', 'Sprawca ma zielony szalik.', 'Na wystającym gwoździu kołysała się długa zielona nitka. {A} schowała ją do koperty.\n– Miękka wełna, na pewno z szalika – powiedziała. – Sprawca ma zielony szalik.'],
+    ['🔴', 'ma czerwony szalik', 'Sprawca ma czerwony szalik.', 'O klamkę zaczepił się kłębek czerwonej wełny.\n– Ktoś bardzo się spieszył i zahaczył szalikiem – domyślił się {B}. – Sprawca ma czerwony szalik.']],
+  pet: [['🐈', 'ma kota', 'Sprawca ma kota.', '{D} zjeżył się i prychnął. Na porzuconym kocu bieliły się cienkie włoski.\n– To kocia sierść, dlatego tak się złości – powiedziała {A}. – Sprawca ma kota.'],
+    ['🐕', 'ma psa', 'Sprawca ma psa.', '{D} radośnie zamerdał ogonem i przyniósł w pysku pogryzioną piłkę.\n– To nie jego – zdziwił się {B}. – Wypadła komuś z kieszeni, razem z psim smakołykiem. Sprawca ma psa!']],
+  height: [['⬆️', 'jest wysokiego wzrostu', 'Sprawca jest wysokiego wzrostu.', 'Na zakurzonej ścianie, tuż pod sufitem, odcisnęła się dłoń. {B} podskoczył, ale nie sięgnął nawet do połowy.\n– Bez drabiny dostałby tam tylko ktoś naprawdę wysoki – ocenił.'],
+    ['⬇️', 'jest niskiego wzrostu', 'Sprawca jest niskiego wzrostu.', 'Pod niską półką ciągnęła się w kurzu ścieżka. Ktoś przeszedł tamtędy, nawet się nie schylając.\n– Ja już muszę się garbić – sapnęła {A}. – Sprawca jest niskiego wzrostu.']]
+};
+// Why it was done: [what is found in stage 7, the confession].
+const MOTIVES = [
+  ['wizytówka znanego kolekcjonera. Na odwrocie ktoś dopisał: „Za taki skarb zapłacę każdą cenę”.\n– Czyli chodzi o pieniądze – westchnął {B}.', '– Kolekcjoner obiecał mi fortunę – [wyznał|wyznała] {C}. – [Myślałem|Myślałam], że nikt się nie zorientuje. Teraz okropnie się wstydzę.'],
+  ['kartka wydarta z gazety. „Nudno, cicho i pusto {w}”, głosił tytuł, a obok ktoś dopisał ołówkiem: „Już niedługo!”.\n– Komuś zależy na rozgłosie – domyśliła się {A}.', '– [Chciałem|Chciałam] tylko, żeby znów zrobiło się o nas głośno – [wyznał|wyznała] {C}. – Za kilka dni {it} miała się cudownie odnaleźć. To był głupi pomysł. Przepraszam.'],
+  ['strona wydarta ze starej księgi. Był na niej rysunek {itD} i podpis: „Kto odczyta znaki na odwrocie, pozna drogę do skarbu”.\n– Ktoś poluje na skarb! – {B} aż gwizdnął.', '– Od lat szukam skarbu z tej starej księgi – [wyznał|wyznała] {C}. – [Chciałem|Chciałam] tylko odczytać znaki na odwrocie i wszystko oddać. [Powinienem był|Powinnam była] po prostu zapytać.']
+];
+// Stages 2–10: ready variants [title, scene before the tasks, what solving them brings].
+const SCENES = [
+  [
+    ['Pusty haczyk', '{A} obejrzała drzwi przez lupę. Ani jednej rysy, żadnego wyłamanego zamka.\n– Dziwne – szepnęła. – Nikt nie wszedł tu siłą.\n{D} obwąchał próg i szczeknął w stronę metalowej szafki na klucze. Wisiała na niej kłódka z cyframi i literami.\n– Jeśli ją otworzymy, sprawdzimy, czy nie brakuje któregoś klucza – powiedział {B}.', 'Kłódka puściła z cichym kliknięciem. Jeden haczyk był pusty.\n– Klucz zabrał ktoś, kto dobrze wiedział, gdzie go szukać – stwierdził {B}. – To nie był włamywacz z ulicy. To jedna z pięciu osób z naszej listy.'],
+    ['Oko kamery', '– Patrzcie! – {B} wskazał małą kamerę nad wejściem. – Może wszystko nagrała!\nPobiegli do komputera, ale na ekranie pojawiło się okienko z hasłem, a pod nim cały rząd zagadek.\n– Ktoś lubi utrudniać życie – mruknęła {A}, podciągając rękawy. – Na szczęście my lubimy zagadki.', 'Nagranie ruszyło. Tuż przed północą czyjaś ręka zasłoniła obiektyw i obraz zgasł.\n– Kamera wisi po wewnętrznej stronie drzwi – zauważyła {A}. – A więc sprawca był już w środku. To ktoś z naszej piątki!'],
+    ['Zegar, który stanął', 'Duży zegar w korytarzu pokazywał dwie minuty po północy, choć dawno było po śniadaniu.\n– Stanął dokładnie w nocy – zauważyła {A}. – To nie może być przypadek.\nW drzwiczkach zegara tkwił staroświecki zamek z obracanymi krążkami. {D} drapał w nie łapą, jakby coś za nimi czuł.', 'Drzwiczki skrzypnęły. W środku leżał bezpiecznik zawinięty w chusteczkę.\n– Ktoś go wykręcił, żeby w całym budynku zgasło światło! – zrozumiał {B}. – Zna tu każdy kąt. To na pewno jedna z pięciu osób z listy.']
+  ],
+  [
+    ['Schowek pod schodami', '{D} nagle zatrzymał się przy schodach i zaczął kopać łapami w dywan. Pod spodem była klapa, a za nią ciasny schowek zamknięty na szyfr.\n– Ktoś niedawno tu był – szepnęła {A}. – Na klapie nie ma kurzu.\n{B} poświecił latarką na zamek.\n– Poprawne odpowiedzi ułożą się w kod. Do dzieła!', 'Zamek szczęknął i klapa odskoczyła. Wsunęliście się do środka jedno za drugim.\n{clue}'],
+    ['Gabinet z mosiężną tabliczką', 'Na końcu korytarza znajdował się gabinet, którego podobno nikt nie używał od lat. A jednak spod drzwi sączyło się światło.\n– Halo? – zawołał {B}. Odpowiedziała mu cisza.\nZamiast dziurki od klucza drzwi miały mosiężną tabliczkę z ruchomymi znakami.\n– Bez rozwiązania zagadki nie wejdziemy – stwierdziła {A}.', 'Tabliczka obróciła się i drzwi stanęły otworem. W środku paliła się lampka, ale nie było już nikogo.\n{clue}'],
+    ['Skrzypienie na strychu', 'Z góry dobiegło powolne skrzypienie desek. {A} położyła palec na ustach.\n– Ktoś chodzi po strychu – szepnęła.\nWspięliście się po drabinie, ale właz trzymał łańcuch z dziwną kłódką. Zamiast klucza trzeba było podać kilka dobrych odpowiedzi.\n– Szybko, zanim ucieknie! – ponaglał {B}.', 'Łańcuch opadł z brzękiem. Na strychu było już pusto, tylko otwarte okienko stukało na wietrze.\n{clue}']
+  ],
+  [
+    ['Papuga, która wiedziała za dużo', '– W nocy nie spał tu ktoś jeszcze – powiedział {B} i wskazał klatkę przykrytą chustą.\nSiedziała w niej zielona papuga.\n– Hasło! Hasło! – zaskrzeczała. – Najpierw zagadki, potem plotki!\n– Ona mówi tylko do tych, którzy dobrze odpowiadają – przeczytała {A} z karteczki na klatce. – No to pokażmy, co umiemy.', '– Brawo! Brawo! – Papuga nastroszyła pióra, po czym odezwała się czyimś szeptem: – „Nie wynoś jej! Schowaj tutaj!”.\n{A} i {B} spojrzeli po sobie.\n– {it} nadal jest gdzieś {w} – powiedziała powoli {A}. – Musimy ją tylko znaleźć.'],
+    ['Księga wyjść', 'Przy głównych drzwiach stało urządzenie, które notowało każde ich otwarcie.\n– Sprawdzimy, czy ktoś wymknął się w nocy – postanowiła {A}.\nEkran wyświetlił jednak tylko kłódkę i napis: „Dostęp dla bystrych”.\n– To chyba o nas – uśmiechnął się {B}. {D} szczeknął na potwierdzenie.', 'Na ekranie pojawiła się lista. Od północy aż do rana drzwi nie otworzyły się ani razu.\n– Nikt nie wyszedł, a więc nikt nic nie wyniósł – podsumował {B}. – {it} wciąż jest {w}!'],
+    ['Pięć walizek', 'Podejrzani zgodzili się pokazać swoje bagaże. Pięć walizek stanęło w równym rzędzie, a na każdej wisiał zamek szyfrowy.\n– Nie pamiętam kodu – tłumaczyła się każda osoba po kolei. – To wszystko z nerwów!\n– Nic nie szkodzi – odparła spokojnie {A}. – Sami go obliczymy.', 'Walizki otworzyły się jedna po drugiej. Piżamy, szczoteczki do zębów, książki… i ani śladu zguby.\n– Nikt stąd nie wychodził, a w bagażach nic nie ma – myślał na głos {B}. – To znaczy, że {it} jest ukryta gdzieś {w}.']
+  ],
+  [
+    ['List bez podpisu', 'Kiedy wróciliście do stolika, na notesie leżała złożona kartka. Nikt nie widział, kto ją tam położył.\n– To szyfr! – {A} przebiegła wzrokiem po rzędach znaków. – Ktoś go zgubił albo… ktoś chce nam pomóc.\n{B} odwrócił kartkę. Na drugiej stronie był klucz do szyfru, ale w kawałkach.\n– Każde rozwiązane zadanie odsłoni jedno słowo.', 'Litery wreszcie ułożyły się w zdanie: „DZIŚ O PÓŁNOCY PRZENIOSĘ JĄ W INNE MIEJSCE”.\n– To notatka sprawcy! – {B} spojrzał na zegarek. – Mamy czas do północy.'],
+    ['Wiadomość w książce', '{D} ściągnął z półki grubą książkę i usiadł na niej z dumną miną.\n– Oddaj, łobuzie! – {A} podniosła tom i zmarszczyła brwi. – Zaraz… niektóre litery są podkreślone.\n– To stary sposób na tajne notatki – ożywił się {B}. – Musimy tylko ustalić, w jakiej kolejności je czytać.', '– Mam! – {A} przeczytała na głos: – „Dziś o północy zmienię kryjówkę”.\nZapadła cisza. Za oknem robiło się już szaro.\n– W takim razie o północy my też tam będziemy – postanowił {B}.'],
+    ['Mrugające światło', 'W oknie na piętrze zapaliło się światło. Zgasło. Znów się zapaliło, tym razem na dłużej.\n– Ktoś ćwiczy nadawanie szyfrem! – {B} chwycił ołówek. – Krótko, długo, krótko… Notuj!\nPo minucie światło zgasło na dobre, a na kartce został rządek kropek i kresek.\n– Teraz trzeba to odczytać – powiedziała {A}.', 'Kropki i kreski zamieniły się w słowa: „PÓŁNOC. NOWA KRYJÓWKA”.\nKiedy dobiegliście na piętro, pokój był pusty, tylko żarówka była jeszcze ciepła.\n– Sprawca chce dziś o północy przenieść łup – powiedziała {A}. – Musimy być szybsi.']
+  ],
+  [
+    ['Drzwi z trzema zamkami', 'Do północy zostało jeszcze kilka godzin.\n– Jednego miejsca nie sprawdziliśmy – przypomniał {B}, patrząc na plan budynku. – Tutaj, zobaczcie: {store}.\nDrzwi miały aż trzy zamki, wszystkie szyfrowe.\n– Kto pilnuje rupieci trzema zamkami? – zdziwiła się {A}. – Tylko ktoś, kto coś ukrywa.', 'Trzeci zamek ustąpił i drzwi otworzyły się ze zgrzytem. Światło latarki prześlizgnęło się po półkach.\n{clue}'],
+    ['Pokój bez okna', '{A} liczyła kroki na korytarzu, potem w pokoju obok i znów na korytarzu.\n– Nie zgadza się – oznajmiła. – Między tymi ścianami musi być coś jeszcze.\n{B} pociągnął za najgrubszą książkę na regale. Regał drgnął i wysunęła się z niego tabliczka z zadaniami.\n– Tajny pokój! – szepnął. – I to z zagadką zamiast klamki.', 'Regał odjechał na bok. Za nim krył się maleńki pokój bez okna.\n{clue}'],
+    ['Szopa za budynkiem', 'Zaczynało się ściemniać. {D} pociągnął was na podwórze, prosto do starej szopy.\n– Rano była otwarta – przypomniała sobie {A}. – A teraz ktoś założył nowiutki zamek na szyfr.\nZerwał się wiatr i gdzieś trzasnęła okiennica.\n– Zajrzyjmy tam, zanim zrobi się całkiem ciemno – powiedział {B}, trochę ciszej niż zwykle.', 'Zamek otworzył się bez oporu. W szopie pachniało smarem i mokrym drewnem.\n{clue}']
+  ],
+  [
+    ['Cień na schodach', 'Zegar wybił północ. Siedzieliście bez ruchu za wielką szafą.\nNagle na ścianie wyrósł cień. Długi płaszcz, kaptur, w ręku latarka.\n– Teraz! – szepnęła {A}.\n{D} skoczył pierwszy, ale postać zniknęła za drzwiami, które zatrzasnęły się z hukiem. Na zamku zapaliły się znaki szyfru.\n– Szybko, rozwiązujemy! – zawołał {B}.', 'Drzwi puściły, lecz korytarz był pusty. Tajemnicza postać uciekła, ale coś zgubiła. Na podłodze leżała {hint}'],
+    ['Kroki w ciemności', 'Dwunaste uderzenie zegara jeszcze nie ucichło, gdy rozległy się kroki. Stuk. Stuk. Cisza.\n– Jest tuż za tą ścianą – powiedział bezgłośnie {B}.\n{A} znalazła wąskie przejście, ale zagradzała je krata z zamkiem szyfrowym. Kroki zaczęły się oddalać.\n– Nie ucieknie nam! – {A} już pochylała się nad pierwszym zadaniem.', 'Krata odsunęła się i {D} pomknął przed siebie. Dogonił tylko trzepoczącą na wietrze zasłonę, ale pod nią leżała {hint}'],
+    ['Awaria o północy', 'Punktualnie o północy zgasły wszystkie światła.\n– Dokładnie jak poprzedniej nocy – szepnęła {A}. W ciemności coś zaszeleściło, a {D} zawarczał.\n{B} po omacku znalazł skrzynkę z bezpiecznikami. Świeciła na niej mała klawiatura.\n– Bez kodu nie włączymy prądu – syknął. – Liczymy i piszemy przy latarce!', 'Światło rozbłysło. W drugim końcu korytarza mignęła jeszcze czyjaś sylwetka i zniknęła. Tam, gdzie przed chwilą stała, leżała {hint}']
+  ],
+  [
+    ['Zejście w dół', 'Rano okazało się, że nocne ślady prowadzą {under}.\n– Uwaga na głowy – ostrzegł {B}. Powietrze było chłodne i pachniało wilgocią.\nNa dole czekały ciężkie drzwi z żelaznym kołem. Wokół koła ktoś wyrył zadania.\n– Dobre odpowiedzi powiedzą nam, w którą stronę kręcić – odgadła {A}.', 'Koło obróciło się z jękiem i drzwi uchyliły się na szerokość dłoni. {D} przecisnął się pierwszy i zaszczekał.\n{clue}'],
+    ['Tunel za ścianą', 'O świcie {D} usiadł przed zwykłą ścianą i nie chciał się ruszyć.\n– Czujecie? Ciągnie zimnem. – {A} przyłożyła dłoń do cegieł. Jedna z nich była ruchoma, a pod nią kryły się pokrętła.\n– Tajne przejście – szepnął {B}. – Tędy sprawca uciekł nam w nocy!\nPokrętła czekały na właściwe odpowiedzi.', 'Ściana odsunęła się i ukazała niski tunel. Ruszyliście gęsiego, z latarką na przedzie.\n{clue}'],
+    ['Porzucona furgonetka', 'Rano na podwórzu stała stara furgonetka, której wczoraj na pewno tam nie było.\n– Silnik zimny, tablice zasłonięte – mruknął {B}. – Sprawca szykuje ucieczkę!\nTylne drzwi miały zamek z klawiaturą. {A} przysunęła się bliżej.\n– Musimy tam zajrzeć, zanim ktoś odjedzie.', 'Klawiatura pisnęła i zapaliła się na zielono. Drzwi furgonetki otworzyły się szeroko.\n{clue}']
+  ],
+  [
+    ['Skrytka w podłodze', '– Pomyślmy – powiedziała {A}. – Gdzie nikt nie będzie szukał skradzionej rzeczy?\n– Tam, skąd zniknęła! – wykrzyknął {B}.\nPo chwili byliście z powrotem {spot}. {D} przeszedł się po deskach. Jedna z nich zabrzmiała głucho.\nPod deską błysnął metalowy sejf z klawiaturą.', 'Sejf otworzył się bezszelestnie. W środku, owinięta w miękki materiał, leżała {it}!\n– Cała i zdrowa – odetchnęła {A}. – Teraz pora ujawnić, kto ją tu schował.'],
+    ['Skrzynia z podwójnym dnem', 'W kącie stała skrzynia, którą wszyscy mijali od rana.\n– Pusta – stwierdził {B}, zaglądając do środka.\n– Z zewnątrz wydaje się głębsza niż w środku – zauważyła {A} i zmierzyła ją linijką. – Ma podwójne dno!\nPod palcami wyczuła małe przesuwane płytki z zadaniami.', 'Płytki wskoczyły na swoje miejsca i dno uniosło się samo. Pod spodem lśniła {it}!\n{D} zatańczył z radości na dwóch łapach.\n– Połowa sprawy za nami – powiedział {B}. – Zostało najważniejsze: kto to zrobił?'],
+    ['Zasadzka', '– Rozpuścimy plotkę – wymyśliła {A}. – Powiemy, że wiemy, gdzie jest skrytka. Sprawca pobiegnie ją sprawdzić!\nPlan zadziałał. Ktoś w kapturze przemknął korytarzem, nacisnął ruchomy kamień w ścianie i uciekł, słysząc szczekanie.\nKamień odsłonił mały schowek, a w nim zamek na szyfr.\n– Teraz nasza kolej – powiedział {B}.', 'Schowek stanął otworem. W blasku latarki zamigotała {it}!\n– Mamy ją! – {A} przybiła wam piątki. – Kaptur zasłaniał twarz, ale wskazówki w notesie wystarczą, żeby odkryć prawdę.']
+  ],
+  [
+    ['Wielkie zebranie', 'Pięć osób usiadło w półkolu {spot}. Nikt się nie odzywał. Słychać było tylko tykanie zegara.\n– Jedna z tych osób zabrała {itB} – zaczęła {A}. – I zaraz powiemy, która.\n{B} rozłożył na stole wszystkie dowody.\n– Ale prawdziwy detektyw niczego nie zgaduje. Sprawdźmy wszystko ostatni raz.', 'Ostatni element trafił na swoje miejsce. Teraz wszystko się zgadzało.\n{A} odwróciła się do ciebie.\n– Notes jest twój, więc ty kończysz tę sprawę. Kto zabrał {itB}?'],
+    ['Zanim odjedzie autobus', '– Za kwadrans mam autobus! – protestowały na zmianę wszystkie podejrzane osoby.\n– Zdążą państwo – odparł {B}. – Jeśli są państwo niewinni.\n{D} położył się w progu tak, że nikt nie mógł przejść.\n{A} spojrzała na zegar.\n– Piętnaście minut. Składamy dowody w całość!', '– Gotowe, z zapasem czasu! – {B} zamknął lupę.\nW sali zrobiło się tak cicho, że było słychać oddech psa. Wszystkie oczy zwróciły się na ciebie.\n– Śmiało – uśmiechnęła się {A}. – Kto zabrał {itB}?'],
+    ['Telefon do inspektora', '– Inspektor Wrona będzie tu za chwilę – oznajmiła {A}, odkładając telefon. – Prosi o pełny raport.\n{B} jęknął.\n– Raport? Z tylu zagadek?\n– Z każdej – odparła {A}. – Bez tego nikt nam nie uwierzy. Podejrzani już czekają. Kończymy!', 'Inspektor Wrona przeczytał raport od deski do deski i z uznaniem pokiwał głową.\n– Znakomita robota. Brakuje tylko jednego nazwiska. – Podał ci pióro. – Kto zabrał {itB}?']
+  ]
+];
+const ENDINGS = [
+  '{it} wróciła na swoje miejsce jeszcze tego samego dnia. Zamiast kary {C} przez cały miesiąc [miał|miała] opowiadać gościom, dlaczego nie wolno zabierać cudzych rzeczy.\n– Dobra z nas drużyna – powiedział {B}.\n{D} dostał największą kość w mieście, a w twoim notesie pojawiła się pieczątka: SPRAWA ROZWIĄZANA.',
+  'Wieczorem {w} zapłonęły wszystkie światła. {it} błyszczała jak nigdy dotąd, a {C} osobiście ją [wypolerował|wypolerowała] i wszystkich [przeprosił|przeprosiła].\n– Nudno już dziś nie będzie – ziewnęła {A}.\nI wtedy zadzwonił telefon. {B} odebrał, posłuchał i mrugnął do ciebie.\n– Bierz notes. Mamy nową sprawę.',
+  'Następnego dnia w gazecie ukazał się wielki tytuł: „Młodzi detektywi ratują skarb!”. Na zdjęciu {A} i {B} trzymali lupę, a {D} zasłaniał pół kadru ogonem.\n{C} [pomógł|pomogła] odstawić zgubę na miejsce i [obiecał|obiecała], że to się nigdy nie powtórzy.\nGazetę wkleiliście na ostatnią stronę notesu. Obok zostało sporo miejsca na kolejną zagadkę.'
+];
+const STAGES = SCENES.length + 1, CLUE_AT = [2, 5, 7]; // stages (from 0) that bring a clue
+
+/* ---------- detective story: tasks ---------- */
+const GAPS = [['Ó', 'U'], ['RZ', 'Ż'], ['CH', 'H']];
+const KINDS = {memo: 'Memo', math: 'Matematyka', orto: 'Ortografia'};
+// The story always uses the older children's spelling settings, whatever level the crossword is on.
+const asOlder = fn => { const l = cfg.level; cfg.level = 'orto'; try { return fn(); } finally { cfg.level = l; } };
+const chunks = w => w.match(/CH|RZ|./gu);
+const gapLetters = () => GAPS.filter(g => g.some(x => cfg.orto.includes(x))).flat();
+// Every place where a word can have a gap. Both spellings of a pair take part, or the answer would be obvious.
+function gapPool() {
+  const on = gapLetters();
+  return asOlder(allWords).filter(x => fits(x.w) && x.w.length >= cfg.oMin && x.w.length <= cfg.oMax && !cfg.off.includes(x.w))
+    .flatMap(x => chunks(x.w).flatMap((a, i) => on.includes(a) ? [{k: 'orto', w: x.w, i, a}] : []));
+}
+function gapTasks(n, used) {
+  const all = shuffle(gapPool()), fresh = all.filter(x => !used.includes(x.w)), kinds = shuffle(gapLetters()), out = [];
+  const pick = (list, a) => list.find(x => !out.some(o => o.w === x.w) && (!a || x.a === a));
+  for (let j = 0; j < n && all.length; j++) out.push({...(pick(fresh, kinds[j % kinds.length]) || pick(fresh) || pick(all) || all[j % all.length])});
+  return out;
+}
+function sumTasks(n, used) {
+  const all = makeTasks(n + used.length) || [], isNew = t => !used.includes(taskText(t));
+  return [...all.filter(isNew), ...all.filter(t => !isNew(t))].slice(0, n).map(t => ({k: 'math', ...t}));
+}
+const storyKinds = () => { const sums = !!makeTasks(1); return cfg.story.kinds.filter(k => k === 'orto' ? gapPool().length : sums); };
+// A memo has 8 pairs, so there is at most one in a stage, and with other kinds around only in every second stage.
+function stageTasks(stage, n) {
+  const kinds = storyKinds(), rest = shuffle(kinds.filter(k => k !== 'memo')), out = [];
+  if (kinds.includes('memo') && (!rest.length || stage % 2)) out.push({k: 'memo', m: dealMemo()});
+  const left = rest.length ? n - out.length : 0;
+  rest.forEach((k, j) => {
+    const got = (k === 'orto' ? gapTasks : sumTasks)(Math.floor((left + rest.length - 1 - j) / rest.length), story.used);
+    out.push(...got); story.used.push(...got.map(t => k === 'orto' ? t.w : taskText(t)));
+  });
+  return shuffle(out);
+}
+// Everything in the panel that decides what tasks look like; when it changes, unsolved tasks are drawn again.
+const taskRules = () => { const m = cfg.math; return JSON.stringify([cfg.story, m.ops, m.max, m.lo, m.hi, m.nums, m.both, cfg.letters, cfg.off, cfg.orto, cfg.oMin, cfg.oMax, cfg.custom.map(c => c.w)]); };
+function drawStage() {
+  const done = (story.tasks || []).filter(t => t.done);
+  story.tasks = [...done, ...stageTasks(story.stage, Math.max(1, cfg.story.count - done.length))];
+  story.rules = taskRules();
+}
+
+/* ---------- detective story: state and text ---------- */
+const STORY_KEY = 'krzyzowki-opowiesc-v1'; // progress stays on this device and isn't synced
+const rnd = n => Math.random() * n | 0;
+const saveStory = () => write(localStorage, STORY_KEY, story);
+function newStory() {
+  const c = story ? (story.c + 1 + rnd(CASES.length - 1)) % CASES.length : rnd(CASES.length);
+  const real = [rnd(2), rnd(2), rnd(2)], flip = (...ix) => real.map((v, i) => ix.includes(i) ? 1 - v : v);
+  // Three people differ from the culprit in exactly one trait, so all three clues are needed.
+  const two = rnd(3), sets = shuffle([{t: real, guilty: true}, {t: flip(0)}, {t: flip(1)}, {t: flip(2)}, {t: rnd(2) ? flip(0, 1, 2) : flip(two, (two + 1) % 3)}]);
+  story = {
+    c, team: rnd(TEAMS.length), dog: rnd(DOGS.length), traits: shuffle(Object.keys(TRAITS)).slice(0, 3),
+    who: shuffle(span(0, CASES[c].who.length - 1)).slice(0, 5).map((i, j) => ({i, t: sets[j].t})), guilty: sets.findIndex(s => s.guilty),
+    why: rnd(MOTIVES.length), end: rnd(ENDINGS.length), picks: SCENES.map(s => rnd(s.length)), out: [], used: [], stage: 0, phase: 'before', tasks: null, rules: ''
+  };
+  saveStory();
+}
+const person = j => CASES[story.c].who[story.who[j].i];
+const clueOf = n => TRAITS[story.traits[n]][story.who[story.guilty].t[n]];
+function tell(text, stage) {
+  const c = CASES[story.c], [A, B] = TEAMS[story.team], C = person(story.guilty);
+  const words = {...c, A, B, D: DOGS[story.dog], C: C[0], clue: CLUE_AT.includes(stage) ? clueOf(CLUE_AT.indexOf(stage))[3] : '', hint: MOTIVES[story.why][0]};
+  const put = s => s.replace(/\{(\w+)\}/g, (_, k) => words[k]);
+  return put(put(text)).replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, m, f) => C[3] ? f : m)
+    .split('\n').map(p => `<p>${esc(cap(p))}</p>`).join('');
+}
+function scene(stage) {
+  if (!stage) return ['Wezwanie', CASES[story.c].intro, 'Zagadka rozwiązana, a na ekranie pojawiło się pięć imion. Tylko te osoby były w nocy {w}.\n– Pięcioro podejrzanych, jedna kradzież – mruknął {B}.\n– W notesie masz już wszystko, co o nich wiemy – dodała {A}. – Kiedy trafimy na wskazówkę, wykreśl tych, do których nie pasuje.'];
+  return SCENES[stage - 1][story.picks[stage - 1]];
+}
+const cluesFound = () => CLUE_AT.filter(s => story.stage > s || (story.stage === s && story.phase !== 'before' && story.phase !== 'task')).length;
+const suspectsKnown = () => story.stage > 0 || story.phase === 'after';
+
+/* ---------- detective story: child's view ---------- */
+let sCur = null, sIn = '', sState = '', sTimer = 0;
+function openStory() {
+  try { if (!story) newStory(); scene(story.stage)[0].length; story.who.forEach((_, j) => person(j)[0].length); drawStory(); }
+  catch (e) { story = null; newStory(); drawStory(); } // progress saved by a version with other fragments
+}
+function drawStory(jump) {
+  clearTimeout(sTimer); clearTimeout(memoTimer);
+  sIn = sState = ''; armed(false);
+  const s = story, c = CASES[s.c], [title, before, after] = scene(s.stage), last = s.stage === STAGES - 1;
+  if (s.phase === 'task') {
+    if (s.rules !== taskRules() && !(s.tasks.length && s.tasks.every(t => t.done))) { drawStage(); saveStory(); }
+    if (s.tasks.length && s.tasks.every(t => t.done)) { s.phase = 'after'; saveStory(); }
+  }
+  let body;
+  if (s.phase === 'before') body = tell(before, s.stage) + '<button class="btn main" data-s="solve">Rozwiąż zagadkę</button>';
+  else if (s.phase === 'task') body = '<div id="sBox"></div>';
+  else if (s.phase === 'after') body = tell(after, s.stage) + `<button class="btn main" data-s="next">${last ? 'Wskaż sprawcę' : 'Czytaj dalej'}</button>`;
+  else if (s.phase === 'pick') body = `<p>Porównaj wskazówki z notesu z opisami podejrzanych i wybierz jedną osobę.</p><div class="who">${s.who.map((_, j) => suspect(j, 'accuse')).join('')}</div><p class="err" id="sErr" role="status"></p>`;
+  else body = tell(`– To {C}! – mówisz głośno i wyraźnie.\n{C} [spuścił|spuściła] głowę.\n${MOTIVES[s.why][1]}\n${ENDINGS[s.end]}`) + '<button class="btn main" data-s="new">Nowa sprawa</button>';
+  const head = {pick: 'Kto to zrobił?', end: 'Sprawa rozwiązana! 🎉'}[s.phase] || title;
+  const past = span(0, s.stage).filter(i => i < s.stage || s.phase === 'pick' || s.phase === 'end').map(i => { const [t, b, a] = scene(i); return `<h4>${i + 1}. ${t}</h4>${tell(b, i)}${tell(a, i)}`; }).join('');
+  $('splay').innerHTML = `<div class="story"><article class="page"><p class="case">${c.icon} ${c.title}</p>
+    <div class="steps" role="img" aria-label="Etap ${s.stage + 1} z ${STAGES}">${span(0, STAGES - 1).map(i => `<span class="${i < s.stage || s.phase === 'end' ? 'ok' : i === s.stage ? 'now' : ''}">${i + 1}</span>`).join('')}</div>
+    <h2 id="sHead" tabindex="-1">${head}</h2>${body}</article>
+    <aside class="notes" id="sNotes"></aside>${past ? `<details class="past"><summary>Przeczytaj od początku</summary>${past}</details>` : ''}</div>`;
+  drawNotes();
+  if (s.phase === 'task') nextTask();
+  if (jump) { $('sHead').focus({preventScroll: true}); $('splay').scrollIntoView({block: 'start'}); }
+}
+function suspect(j, act) {
+  const [name, job, icon] = person(j), off = story.out.includes(j);
+  return `<button class="sus${off ? ' off' : ''}" data-${act}="${j}"${act === 'cross' ? ` aria-pressed="${off}" title="${off ? 'Przywróć' : 'Wykreśl'}"` : ''}><span class="pic">${icon}</span><span><strong>${esc(cap(name))}</strong>, ${job}<small>${story.traits.map((t, n) => { const v = TRAITS[t][story.who[j].t[n]]; return `<span>${v[0]} ${v[1]}</span>`; }).join('')}</small></span></button>`;
+}
+function drawNotes() {
+  const n = cluesFound();
+  $('sNotes').innerHTML = `<h3>Notes detektywa</h3>` + (!suspectsKnown() ? '<p>Na razie pusty. Rozwiąż pierwszą zagadkę, żeby poznać podejrzanych.</p>'
+    : `<h4>Wskazówki (${n} z ${CLUE_AT.length})</h4>${n ? `<ul>${span(0, n - 1).map(i => `<li>${clueOf(i)[0]} ${clueOf(i)[2]}</li>`).join('')}</ul>` : '<p>Jeszcze żadnej nie ma.</p>'}`
+      + (story.phase === 'pick' || story.phase === 'end' ? '' : `<h4>Podejrzani</h4><p>Kliknij, aby wykreślić osobę, do której wskazówki nie pasują.</p><div class="who">${story.who.map((_, j) => suspect(j, 'cross')).join('')}</div>`));
+}
+function nextTask() {
+  sIn = sState = '';
+  if (!story.tasks.length) { $('sBox').innerHTML = NO_TASKS; return; }
+  sCur = story.tasks.find(t => !t.done);
+  if (!sCur) { drawStory(true); return; }
+  drawTask();
+}
+function drawTask() {
+  const t = sCur, all = story.tasks, box = $('sBox');
+  const top = `<p class="count" role="status">Zadanie ${Math.min(all.length, all.filter(x => x.done && x !== t).length + 1)} z ${all.length}</p>`;
+  if (t.k === 'memo') {
+    box.innerHTML = `${top}<p>Połącz działania z wynikami.</p><div id="sMemo"></div>`;
+    showMemo(t.m, $('sMemo'), saveStory, taskDone);
+    return;
+  }
+  const shown = sState === 'show', msg = {good: 'Dobrze!', bad: 'Jeszcze nie. Spróbuj ponownie.', show: 'Zapamiętaj poprawną odpowiedź. To zadanie wróci na końcu.'}[sState] || '';
+  let main;
+  if (t.k === 'math') {
+    main = `<div class="task big ${sState === 'good' || shown ? 'good' : sState}"><span>${taskText(t)}</span><i>${shown ? answer(t) : sIn}</i></div>`;
+    if (!shown) main += `<div class="kbd nums">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button class="del" data-n="DEL" aria-label="Usuń cyfrę">⌫</button><button data-n="0">0</button><button class="go" data-n="OK">OK</button></div>`;
+  } else {
+    const full = sState === 'good' || shown, found = asOlder(allWords).find(x => x.w === t.w);
+    main = `${found ? pic(found.p) : ''}<p class="gap" aria-label="${full ? t.w : 'Słowo z luką'}">${chunks(t.w).map((x, i) => i === t.i ? `<b class="${full ? 'ok' : ''}">${full ? x : '?'}</b>` : esc(x)).join('')}</p>`;
+    if (!shown) main += `<div class="row pick">${GAPS.find(g => g.includes(t.a)).map(x => `<button class="btn" data-gap="${x}">${x}</button>`).join('')}</div>`;
+  }
+  box.innerHTML = `${top}<div class="one">${main}<p class="stat${sState === 'bad' || shown ? ' warn' : ''}" role="status">${msg}</p>${shown ? '<button class="btn main" data-s="got">Rozumiem, dalej</button>' : ''}</div>`;
+  if (shown) box.querySelector('[data-s="got"]').focus({preventScroll: true});
+}
+function taskDone() {
+  sCur.done = true; saveStory();
+  if (sCur.k !== 'memo') { sState = 'good'; drawTask(); }
+  clearTimeout(sTimer); sTimer = setTimeout(nextTask, 900);
+}
+function sKey(k) {
+  if (!sCur || sCur.k !== 'math' || sCur.done || sState === 'show') return;
+  if (k === 'OK') {
+    if (sIn === '' || sState === 'bad') return;
+    if (+sIn === answer(sCur)) { taskDone(); return; }
+    sCur.miss = (sCur.miss || 0) + 1;
+    sState = sCur.miss < 3 ? 'bad' : 'show'; saveStory();
+  } else {
+    if (sState === 'bad') { sState = ''; sIn = k === 'DEL' ? sIn : ''; }
+    sIn = k === 'DEL' ? sIn.slice(0, -1) : sIn.length < 4 ? (sIn === '0' ? '' : sIn) + k : sIn;
+  }
+  drawTask();
+}
+function sGap(x) {
+  if (sCur.done || sState) return;
+  if (x === sCur.a) taskDone(); else { sState = 'show'; drawTask(); }
+}
+function accuse(j) {
+  if (j === story.guilty) { story.phase = 'end'; saveStory(); drawStory(true); return; }
+  const n = story.who[j].t.findIndex((v, i) => v !== story.who[story.guilty].t[i]);
+  $('sErr').textContent = `${cap(person(j)[0])} ma mocne alibi. Zajrzyj do notesu: „${clueOf(n)[2]}”`;
+}
+// Leaving an unfinished story takes a second click.
+function armed(on) { $('sNew').dataset.on = on ? '1' : ''; $('sNew').textContent = on ? 'Na pewno? Kliknij, aby porzucić tę sprawę' : 'Nowa sprawa'; }
+function sAct(a) {
+  if (a === 'new') newStory();
+  else if (a === 'solve') { story.tasks = null; drawStage(); story.phase = 'task'; }
+  else if (a === 'got') {
+    sCur.miss = 0; story.tasks.push(...story.tasks.splice(story.tasks.indexOf(sCur), 1));
+    saveStory(); nextTask(); return;
+  } else if (story.stage === STAGES - 1) story.phase = 'pick';
+  else { story.stage++; story.phase = 'before'; story.tasks = null; }
+  saveStory(); drawStory(true);
+}
+
+/* ---------- detective story: parent's settings ---------- */
+function renderStoryAdmin() {
+  const {kinds, count} = cfg.story, ok = storyKinds(), none = kinds.filter(k => !ok.includes(k)), n = new Set(gapPool().map(x => x.w)).size;
+  $('oKinds').innerHTML = Object.entries(KINDS).map(([k, t]) => `<button data-k="${k}" aria-pressed="${kinds.includes(k)}">${t}</button>`).join('');
+  $('oCount').innerHTML = span(1, 10).map(i => `<option ${i === count ? 'selected' : ''}>${i}</option>`).join('');
+  $('oStat').classList.toggle('warn', none.length > 0);
+  $('oStat').textContent = !ok.length ? 'Z tych ustawień nie da się ułożyć żadnego zadania.' : none.length ? `Z obecnych ustawień nie da się ułożyć zadań: ${none.map(k => KINDS[k].toLowerCase()).join(', ')}.` : '';
+  $('oInfo').innerHTML = [
+    kinds.some(k => k !== 'orto') && `<li><strong>Działania:</strong> ${esc(cfg.math.nums.length || !cfg.math.ops.some(o => o === 'mul' || o === 'div') ? mathTitle() : 'nie zaznaczono liczb')}. Zmienisz je w zakładce „Działania i memo”.</li>`,
+    kinds.includes('memo') && `<li><strong>Memo:</strong> karty ${cfg.memoOpen ? 'zawsze odsłonięte' : 'zakryte'}. W jednym etapie jest najwyżej jedno memo, a przy kilku rodzajach zadań pojawia się ono w co drugim etapie.</li>`,
+    kinds.includes('orto') && `<li><strong>Ortografia:</strong> ${n} ${plural(n, 'słowo', 'słowa', 'słów')} z luką do uzupełnienia, np. „ó” czy „u”. Trudności, litery i długość słów są takie jak na poziomie „Starszaki” w zakładce „Krzyżówki”.</li>`
+  ].filter(Boolean).join('');
 }
 
 /* ---------- arithmetic: sheets ---------- */
@@ -1011,6 +1355,7 @@ function showTab(t) {
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
     $('p-' + b.dataset.t).hidden = !on;
   });
+  if (t === 'story') renderStoryAdmin(); // it sums up the other tabs
 }
 
 /* ---------- admin view ---------- */
@@ -1029,6 +1374,7 @@ function renderAdmin() {
   $('sBatch').innerHTML = opt(2, 20, cfg.batch);
   $('sAns').value = cfg.answers ? '1' : '0';
   renderMathAdmin();
+  renderStoryAdmin();
   renderWords();
 }
 
@@ -1240,7 +1586,7 @@ $('bSyncOff').onclick = () => {
 backFromGoogle();
 
 /* ---------- routing & gate ---------- */
-const VIEWS = {krzyzowka: ['Krzyżówki obrazkowe', 'navPlay'], dzialania: ['Działania matematyczne', 'navMath'], memo: ['Memo z działaniami', 'navMemo'], panel: ['Panel rodzica', 'navAdmin']};
+const VIEWS = {krzyzowka: ['Krzyżówki obrazkowe', 'navPlay'], dzialania: ['Działania matematyczne', 'navMath'], memo: ['Memo z działaniami', 'navMemo'], opowiesc: ['Opowieść detektywistyczna', 'navStory'], panel: ['Panel rodzica', 'navAdmin']};
 let gateAns = 0;
 function route() {
   document.body.classList.remove('batch');
@@ -1248,7 +1594,8 @@ function route() {
   if (h === 'panel' && !adult) { openGate(); return; }
   // The panel opens on the settings of the module the parent came from.
   if (h === 'panel' && (view === 'dzialania' || view === 'memo')) tab = 'math';
-  if (h === 'panel' && view === 'krzyzowka' && tab === 'math') tab = 'cross';
+  if (h === 'panel' && view === 'opowiesc') tab = 'story';
+  if (h === 'panel' && view === 'krzyzowka' && (tab === 'math' || tab === 'story')) tab = 'cross';
   view = h;
   $('title').textContent = VIEWS[h][0];
   for (const v in VIEWS) { $(v).hidden = v !== h; $(VIEWS[v][1]).toggleAttribute('aria-current', v === h); }
@@ -1256,6 +1603,7 @@ function route() {
   if (h === 'panel') { showTab(tab); renderAdmin(); renderSync(); autoSync(); }
   else if (h === 'dzialania') { if (!mz || mdirty) newMath(); else renderMath(); }
   else if (h === 'memo') { if (memo) renderMemo(); else newMemo(); }
+  else if (h === 'opowiesc') openStory();
   else if (!puz || dirty) newPuzzle(); else renderPlay();
 }
 function openGate() {
@@ -1338,6 +1686,37 @@ document.addEventListener('keydown', e => {
 $('gNew').onclick = newMemo;
 $('gplay').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) memoClick(+b.dataset.i); });
 $('gMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cfg.memoOpen = b.dataset.v === '1'; saveQuiet(); renderMemoAdmin(); } });
+
+$('sNew').onclick = () => { if (story && story.phase !== 'end' && (story.stage || story.phase !== 'before') && !$('sNew').dataset.on) armed(true); else sAct('new'); };
+$('splay').addEventListener('mousedown', e => { if (e.target.closest('.kbd')) e.preventDefault(); });
+$('splay').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.s) sAct(d.s);
+  else if (d.n) sKey(d.n);
+  else if (d.gap) sGap(d.gap);
+  else if (d.accuse) accuse(+d.accuse);
+  else if (d.cross) {
+    const j = +d.cross;
+    story.out = story.out.includes(j) ? story.out.filter(x => x !== j) : [...story.out, j];
+    saveStory(); drawNotes(); $('sNotes').querySelector(`[data-cross="${j}"]`).focus({preventScroll: true});
+  } else if (b.matches('.card') && !sCur.done) memoClick(+d.i);
+});
+document.addEventListener('keydown', e => {
+  if (view !== 'opowiesc' || !story || story.phase !== 'task' || !$('gate').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!sCur || sCur.k !== 'math') return;
+  if (/^[0-9]$/.test(e.key)) sKey(e.key);
+  else if (e.key === 'Backspace' || e.key === 'Delete') sKey('DEL');
+  else if (e.key === 'Enter' && !e.target.closest('a,button,summary')) sKey('OK');
+  else return;
+  e.preventDefault();
+});
+$('oKinds').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const kinds = Object.keys(KINDS).filter(k => cfg.story.kinds.includes(k) !== (k === b.dataset.k));
+  if (kinds.length) { cfg.story.kinds = kinds; saveQuiet(); renderStoryAdmin(); } // at least one must stay on
+});
+$('oCount').onchange = e => { cfg.story.count = +e.target.value; saveQuiet(); };
 
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); });
 $('tabs').addEventListener('keydown', e => {
@@ -1447,8 +1826,9 @@ addEventListener('hashchange', route);
 
 /* ---------- start (keeps the puzzle across page updates) ---------- */
 const hot = window.claude?.hot;
-hot?.snapshot(() => ({puz, ent, sel, adult, mz, mdirty, memo, tab}));
+hot?.snapshot(() => ({puz, ent, sel, adult, mz, mdirty, memo, story, tab}));
 const start = d => {
+  story = read(localStorage, STORY_KEY) || (d && d.story) || null;
   if (d) { adult = !!d.adult; dirty = !!d.dirty; mz = d.mz || null; mdirty = !!d.mdirty; memo = d.memo || null; tab = d.tab || tab; }
   if (d && d.puz) { puz = d.puz; ent = d.ent || {}; sel = d.sel || null; index(); }
   route();
